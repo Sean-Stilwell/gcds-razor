@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 using Xunit;
+using AgentSkillPage = GcdsWrapper.Demo.Components.Pages.AgentSkill;
 
 namespace GcdsWrapper.Blazor.Tests;
 
@@ -267,6 +268,56 @@ public sealed class DocsCatalogTests
             Assert.Contains("Référence des composants", component.Markup);
             Assert.DoesNotContain("Component reference", component.Markup);
         });
+    }
+
+    [Theory]
+    [InlineData("en/agent-skill", "GCDS Wrapper agent skill", "For consuming applications", "Example requests")]
+    [InlineData("fr/competence-agent", "Compétence d’agent GCDS pour Blazor", "Pour les applications consommatrices", "Exemples de demandes")]
+    public void AgentSkillPage_RendersLocalizedInstallationAndGuidance(
+        string route,
+        string expectedHeading,
+        string expectedNotice,
+        string expectedExamplesHeading)
+    {
+        using var context = CreateContext();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(route);
+
+        var page = context.Render<AgentSkillPage>();
+
+        Assert.Equal(expectedHeading, page.Find("gcds-heading[tag='h1']").TextContent.Trim());
+        Assert.Contains(expectedNotice, page.Markup);
+        Assert.Contains(expectedExamplesHeading, page.Markup);
+        Assert.Contains("GcdsWrapper.Blazor.Markdown", page.Markup);
+        Assert.Contains("https://agentskills.io/specification", page.Markup);
+        Assert.Contains("/skills/gcds-wrapper-blazor", page.Markup);
+        Assert.Contains(page.FindAll(".docs-code code"), code =>
+            code.TextContent.Contains("gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor", StringComparison.Ordinal) &&
+            code.TextContent.Contains("--agent codex --scope project", StringComparison.Ordinal) &&
+            code.TextContent.Contains("--agent github-copilot --scope project", StringComparison.Ordinal) &&
+            code.TextContent.Contains("--agent claude-code --scope project", StringComparison.Ordinal));
+        Assert.Contains("gcds-wrapper-blazor/SKILL.md", page.Markup);
+    }
+
+    [Theory]
+    [InlineData("en/agent-skill", "http://localhost/fr/competence-agent", "Agent skill")]
+    [InlineData("fr/competence-agent", "http://localhost/en/agent-skill", "Compétence d’agent")]
+    public void Layout_PreservesAgentSkillDestinationWhenSwitchingLanguage(
+        string route,
+        string expectedHref,
+        string expectedLinkText)
+    {
+        using var context = CreateContext();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(route);
+
+        var layout = context.Render<DocsLayout>(parameters => parameters
+            .Add(item => item.Body, builder => builder.AddContent(0, "Agent skill")));
+
+        Assert.Equal(expectedHref, layout.Find("gcds-lang-toggle").GetAttribute("href"));
+        var skillLink = layout.FindAll("gcds-nav-link")
+            .Single(link => link.TextContent.Trim() == expectedLinkText);
+        Assert.Equal("true", skillLink.GetAttribute("current"));
+        Assert.Equal("false", layout.FindAll("gcds-nav-link").First().GetAttribute("current"));
     }
 
     [Fact]
