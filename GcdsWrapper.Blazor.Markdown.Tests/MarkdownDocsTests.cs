@@ -75,7 +75,9 @@ public sealed class MarkdownDocsTests
         var markdownLink = layout.FindAll("gcds-nav-link")
             .Single(link => link.TextContent.Trim() == "Markdown");
         Assert.Equal("true", markdownLink.GetAttribute("current"));
-        Assert.Equal("Markdown", layout.FindAll("gcds-side-nav gcds-nav-link").Last().TextContent.Trim());
+        Assert.Equal(
+            IsFrenchRoute(route) ? "Compétence d’agent" : "Agent skill",
+            layout.FindAll("gcds-side-nav gcds-nav-link").Last().TextContent.Trim());
     }
 
     private static BunitContext CreateContext()

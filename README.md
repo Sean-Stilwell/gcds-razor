@@ -182,6 +182,20 @@ Add `@using GcdsWrapper.Blazor.Markdown` to `_Imports.razor`, continue rendering
 
 Raw HTML is ignored unless `AllowHtml` is explicitly enabled. Enabled HTML is not sanitized and must only come from a completely trusted source.
 
+## Agent skill
+
+This repository includes a portable [Agent Skills](https://agentskills.io/) skill for AI coding agents working in applications that consume either NuGet package. It covers installation, configuration, component and form usage, Markdown rendering, troubleshooting, upgrades, and application review.
+
+Install it into the current project with GitHub CLI, selecting the agent you use:
+
+```shell
+gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent codex --scope project
+gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent github-copilot --scope project
+gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent claude-code --scope project
+```
+
+For a manual installation, copy the complete [`skills/gcds-wrapper-blazor`](skills/gcds-wrapper-blazor) directory into the consuming project's `.agents/skills/`, `.github/skills/`, or `.claude/skills/` directory. Keep the `gcds-wrapper-blazor` directory itself so the installed path ends with `gcds-wrapper-blazor/SKILL.md`.
+
 ## Development
 
 ```shell
