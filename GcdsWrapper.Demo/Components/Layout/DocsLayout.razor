@@ -11,7 +11,7 @@
     <Disclaimer IsFrench=@IsFrench />
 
     <GcdsGrid Columns="1fr" ColumnsTablet="320px minmax(0, 1fr)">
-        <DocsSideNavigation Language="@Language" Current="@Current" IsMarkdown="@IsMarkdown" />
+        <DocsSideNavigation Language="@Language" Current="@Current" IsMarkdown="@IsMarkdown" IsAgentSkill="@IsAgentSkill" />
         <main id="main-content" class="docs-content">
             @Body
         </main>
@@ -24,11 +24,17 @@
     private DocsLanguage Language => DocsLanguageExtensions.FromPath(Navigation.ToBaseRelativePath(Navigation.Uri));
     private bool IsFrench => Language == DocsLanguage.French;
     private bool IsMarkdown => Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/').EndsWith("/markdown", StringComparison.OrdinalIgnoreCase);
+    private bool IsAgentSkill => string.Equals(
+        $"/{Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/')}",
+        Language.AgentSkillRoute(),
+        StringComparison.OrdinalIgnoreCase);
     private DocsComponentDescriptor? Current => DocsCatalog.FindByPath(Navigation.ToBaseRelativePath(Navigation.Uri));
     private string LanguageHref => Navigation.ToAbsoluteUri(
-        (IsMarkdown
-            ? OppositeLanguage.MarkdownRoute()
-            : Current?.RouteFor(OppositeLanguage) ?? OppositeLanguage.ComponentsRoute()).TrimStart('/')).ToString();
+        (IsAgentSkill
+            ? OppositeLanguage.AgentSkillRoute()
+            : IsMarkdown
+                ? OppositeLanguage.MarkdownRoute()
+                : Current?.RouteFor(OppositeLanguage) ?? OppositeLanguage.ComponentsRoute()).TrimStart('/')).ToString();
     private DocsLanguage OppositeLanguage => Language == DocsLanguage.French ? DocsLanguage.English : DocsLanguage.French;
 
     protected override void OnInitialized() => Navigation.LocationChanged += HandleLocationChanged;

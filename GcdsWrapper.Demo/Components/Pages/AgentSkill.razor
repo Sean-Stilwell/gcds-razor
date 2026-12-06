@@ -1,0 +1,107 @@
+@page "/en/agent-skill"
+@page "/fr/competence-agent"
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<PageTitle>@(IsFrench ? "Compétence d’agent GCDS pour Blazor" : "GCDS Wrapper agent skill")</PageTitle>
+
+<GcdsHeading Tag="h1">@(IsFrench ? "Compétence d’agent GCDS pour Blazor" : "GCDS Wrapper agent skill")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "La compétence gcds-wrapper-blazor fournit aux agents de programmation des directives propres aux paquets NuGet GcdsWrapper.Blazor et GcdsWrapper.Blazor.Markdown."
+        : "The gcds-wrapper-blazor skill gives coding agents package-specific guidance for the GcdsWrapper.Blazor and GcdsWrapper.Blazor.Markdown NuGet packages.")
+</GcdsText>
+
+<GcdsButton Type="GcdsButtonType.Link" Href="@SkillSourceUrl" Target="_blank" Rel="noopener noreferrer">
+    @(IsFrench ? "Voir la compétence" : "View the skill")
+</GcdsButton>
+<GcdsButton Type="GcdsButtonType.Link" Role="GcdsButtonRole.Secondary" Href="@SpecificationUrl" Target="_blank" Rel="noopener noreferrer">
+    @(IsFrench ? "Spécification Agent Skills" : "Agent Skills specification")
+</GcdsButton>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Installation avec GitHub CLI" : "Install with GitHub CLI")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Exécutez la commande correspondant à votre agent depuis le projet Blazor qui consomme le paquet. L’option project limite l’installation à ce projet."
+        : "Run the command for your agent from the Blazor project that consumes the package. Project scope keeps the installation local to that project.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="@InstallSnippet" />
+
+<GcdsHeading Tag="h3">@(IsFrench ? "Installation manuelle" : "Manual installation")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Copiez le dossier complet skills/gcds-wrapper-blazor dans le répertoire de compétences reconnu par votre agent. Le chemin installé doit se terminer par gcds-wrapper-blazor/SKILL.md."
+        : "Copy the complete skills/gcds-wrapper-blazor folder into the skills directory recognized by your agent. The installed path must end with gcds-wrapper-blazor/SKILL.md.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="@ManualInstallSnippet" />
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Ce que la compétence couvre" : "What the skill covers")</GcdsHeading>
+<GcdsText>
+    <ul>
+        <li>@(IsFrench ? "Installation des paquets, espaces de noms, GcdsAssets, modes de rendu et stratégie CSP." : "Package installation, namespaces, GcdsAssets, render modes, and CSP configuration.")</li>
+        <li>@(IsFrench ? "Paramètres typés, attributs supplémentaires, emplacements, valeurs structurées et événements." : "Typed parameters, additional attributes, slots, structured values, and events.")</li>
+        <li>@(IsFrench ? "Liaison EditForm, validation et types de valeur des composants de formulaire." : "EditForm binding, validation, and form-component value types.")</li>
+        <li>@(IsFrench ? "Rendu Markdown, niveaux de titres, navigation et limite de confiance de AllowHtml." : "Markdown rendering, heading levels, navigation, and the AllowHtml trust boundary.")</li>
+        <li>@(IsFrench ? "Diagnostic, mises à niveau et revues d’applications axées sur les risques." : "Troubleshooting, upgrades, and risk-focused application reviews.")</li>
+    </ul>
+</GcdsText>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Fonctionnement" : "How it works")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "L’agent commence par examiner la version de .NET, le modèle d’hébergement, les versions de paquets, les importations et le chargement des ressources de l’application. Il charge ensuite seulement les références nécessaires à la tâche et vérifie les changements au moyen de la compilation, des tests et, lorsque les ressources ou les événements sont touchés, du navigateur."
+        : "The agent first inspects the application's .NET version, hosting model, package versions, imports, and asset loading. It then loads only the references needed for the task and verifies changes with builds, tests, and—when assets or events are involved—the browser.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="@SkillContentsSnippet" />
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Exemples de demandes" : "Example requests")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Après l’installation, mentionnez la compétence explicitement ou décrivez une tâche qui correspond à sa portée :"
+        : "After installation, name the skill explicitly or describe a task within its scope:")
+</GcdsText>
+<CodeBlock Language="@Language" Code="@PromptSnippet" />
+
+@code {
+    private DocsLanguage Language => DocsLanguageExtensions.FromPath(Navigation.ToBaseRelativePath(Navigation.Uri));
+    private bool IsFrench => Language == DocsLanguage.French;
+
+    private const string InstallSnippet =
+        "gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent codex --scope project\n" +
+        "gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent github-copilot --scope project\n" +
+        "gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent claude-code --scope project";
+
+    private string ManualInstallSnippet => IsFrench
+        ? ".agents/skills/gcds-wrapper-blazor/  # Codex et agents compatibles\n" +
+          ".github/skills/gcds-wrapper-blazor/  # GitHub Copilot\n" +
+          ".claude/skills/gcds-wrapper-blazor/  # Claude Code"
+        : ".agents/skills/gcds-wrapper-blazor/  # Codex and compatible agents\n" +
+          ".github/skills/gcds-wrapper-blazor/  # GitHub Copilot\n" +
+          ".claude/skills/gcds-wrapper-blazor/  # Claude Code";
+
+    private const string SkillContentsSnippet =
+        "gcds-wrapper-blazor/\n" +
+        "├── SKILL.md\n" +
+        "└── references/\n" +
+        "    ├── installation.md\n" +
+        "    ├── core-usage.md\n" +
+        "    ├── markdown.md\n" +
+        "    └── troubleshooting-and-review.md";
+
+    private string PromptSnippet => IsFrench
+        ? "Utilise la compétence gcds-wrapper-blazor pour ajouter un formulaire validé à cette application.\n" +
+          "Pourquoi les composants GCDS de cette page ne sont-ils pas stylisés?\n" +
+          "Examine cette application pour repérer les erreurs propres à GcdsWrapper.Blazor."
+        : "Use the gcds-wrapper-blazor skill to add a validated form to this application.\n" +
+          "Why are the GCDS components on this page unstyled?\n" +
+          "Review this application for GcdsWrapper.Blazor-specific mistakes.";
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Navigation.LocationChanged += HandleLocationChanged;
+    public void Dispose() => Navigation.LocationChanged -= HandleLocationChanged;
+
+    private const string SkillSourceUrl = "https://github.com/Sean-Stilwell/gcds-razor/tree/main/skills/gcds-wrapper-blazor";
+    private const string SpecificationUrl = "https://agentskills.io/specification";
+}
+
