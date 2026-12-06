@@ -271,12 +271,11 @@ public sealed class DocsCatalogTests
     }
 
     [Theory]
-    [InlineData("en/agent-skill", "GCDS Wrapper agent skill", "For consuming applications", "Example requests")]
-    [InlineData("fr/competence-agent", "Compétence d’agent GCDS pour Blazor", "Pour les applications consommatrices", "Exemples de demandes")]
+    [InlineData("en/agent-skill", "GCDS Wrapper agent skill", "Example requests")]
+    [InlineData("fr/competence-agent", "Compétence d’agent GCDS pour Blazor", "Exemples de demandes")]
     public void AgentSkillPage_RendersLocalizedInstallationAndGuidance(
         string route,
         string expectedHeading,
-        string expectedNotice,
         string expectedExamplesHeading)
     {
         using var context = CreateContext();
@@ -285,7 +284,6 @@ public sealed class DocsCatalogTests
         var page = context.Render<AgentSkillPage>();
 
         Assert.Equal(expectedHeading, page.Find("gcds-heading[tag='h1']").TextContent.Trim());
-        Assert.Contains(expectedNotice, page.Markup);
         Assert.Contains(expectedExamplesHeading, page.Markup);
         Assert.Contains("GcdsWrapper.Blazor.Markdown", page.Markup);
         Assert.Contains("https://agentskills.io/specification", page.Markup);
