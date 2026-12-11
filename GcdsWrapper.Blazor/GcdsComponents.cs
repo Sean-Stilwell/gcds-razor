@@ -292,6 +292,14 @@ public sealed class GcdsTable : GcdsComponentBase
     [Parameter] public bool? Sort { get; set; }
 }
 
+public sealed class GcdsTag : GcdsComponentBase
+{
+    protected override string TagName => "gcds-tag";
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public string? Size { get; set; }
+    [Parameter] public string? TooltipPosition { get; set; }
+}
+
 public sealed class GcdsText : GcdsComponentBase
 {
     protected override string TagName => "gcds-text";

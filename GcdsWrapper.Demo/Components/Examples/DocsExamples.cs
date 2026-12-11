@@ -96,7 +96,7 @@ internal abstract class DocsExampleBase : ComponentBase
                 ("DefaultValue", french ? "Sélectionnez une province" : "Select a province"), ("ChildContent", SelectOptions(french))),
             "side-nav" => New(("Label", french ? "Documentation" : "Documentation"), ("ChildContent", NavLinks(french))),
             "signature" => New(("Lang", french ? "fr" : "en"),
-                ("Type", "signature"), ("Variant", "colour"), ("HasLink", false)),
+                ("Type", "signature"), ("Variant", "colour"), ("HasLink", true)),
             "sr-only" => New(("ChildContent", Text(french ? "Contexte supplémentaire" : "Additional context"))),
             "stepper" => New(("CurrentStep", 2), ("TotalSteps", 4), ("Tag", "h2"),
                 ("ChildContent", Text(french ? "Vérifiez votre demande" : "Review your application"))),
@@ -112,6 +112,8 @@ internal abstract class DocsExampleBase : ComponentBase
                     new { name = "Chen Li", status = french ? "Terminé" : "Complete" }
                 }),
                 ("Sort", true)),
+            "tag" => New(("Color", "green"), ("Size", "small"), ("TooltipPosition", "top"),
+                ("ChildContent", Text(french ? "Approuvé" : "Approved"))),
             "text" => New(("ChildContent", Text(french ? "Corps du texte." : "Body text."))),
             "textarea" => New(("Id", "summary"), ("Name", "summary"), ("Label", french ? "Résumé" : "Summary"), ("Rows", 4)),
             "top-nav" => New(("Label", french ? "Navigation principale" : "Main navigation"), ("ChildContent", TopNavLinks(french))),
@@ -314,6 +316,7 @@ internal sealed class GcdsSignatureExample : DocsExampleBase { public GcdsSignat
 internal sealed class GcdsSrOnlyExample : DocsExampleBase { public GcdsSrOnlyExample() { } protected override string Key => "sr-only"; }
 internal sealed class GcdsStepperExample : DocsExampleBase { public GcdsStepperExample() { } protected override string Key => "stepper"; }
 internal sealed class GcdsTableExample : DocsExampleBase { public GcdsTableExample() { } protected override string Key => "table"; }
+internal sealed class GcdsTagExample : DocsExampleBase { public GcdsTagExample() { } protected override string Key => "tag"; }
 internal sealed class GcdsTextExample : DocsExampleBase { public GcdsTextExample() { } protected override string Key => "text"; }
 internal sealed class GcdsTextareaExample : DocsExampleBase { public GcdsTextareaExample() { } protected override string Key => "textarea"; }
 internal sealed class GcdsTopNavExample : DocsExampleBase { public GcdsTopNavExample() { } protected override string Key => "top-nav"; }

@@ -8,10 +8,51 @@ public sealed class ComponentRenderingTests
     [Fact]
     public void Assets_UsePinnedGcdsVersion()
     {
-        Assert.Equal("1.7.1", GcdsVersion.Components);
+        Assert.Equal("1.8.0", GcdsVersion.Components);
         Assert.Equal(
-            "https://cdn.design-system.canada.ca/@gcds-core/components@1.7.1/dist/gcds",
+            "https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds",
             GcdsVersion.CdnBase);
+    }
+
+    [Fact]
+    public void Tag_RendersConfiguredAttributesAndContent()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var component = context.Render<GcdsTag>(parameters => parameters
+            .Add(tag => tag.Color, "green")
+            .Add(tag => tag.Size, "small")
+            .Add(tag => tag.TooltipPosition, "bottom")
+            .AddChildContent("Approved"));
+        var tag = component.Find("gcds-tag");
+
+        Assert.Equal("green", tag.GetAttribute("color"));
+        Assert.Equal("small", tag.GetAttribute("size"));
+        Assert.Equal("bottom", tag.GetAttribute("tooltip-position"));
+        Assert.Equal("Approved", tag.TextContent);
+    }
+
+    [Fact]
+    public async Task LinkedSignature_ForwardsGcdsClick()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var module = context.JSInterop.SetupModule("./_content/GcdsWrapper.Blazor/gcdsInterop.js");
+        GcdsEventArgs? received = null;
+
+        var component = context.Render<GcdsSignature>(parameters => parameters
+            .Add(signature => signature.HasLink, true)
+            .Add(signature => signature.OnClick, args => received = args));
+
+        var registration = Assert.Single(module.Invocations["listenEvents"]);
+        Assert.Equal(["gcdsClick"], Assert.IsType<string[]>(registration.Arguments[1]));
+
+        await component.Instance.HandleGcdsEvent("gcdsClick", null);
+
+        Assert.True(component.Find("gcds-signature").HasAttribute("has-link"));
+        Assert.NotNull(received);
+        Assert.Equal("gcdsClick", received.Name);
     }
 
     [Fact]
