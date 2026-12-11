@@ -93,7 +93,7 @@ public sealed class DocsCatalogTests
         var tag = component.Find(".docs-preview gcds-tag");
 
         Assert.Equal("green", tag.GetAttribute("color"));
-        Assert.Equal("small", tag.GetAttribute("size"));
+        Assert.Equal("regular", tag.GetAttribute("size"));
         Assert.Equal("top", tag.GetAttribute("tooltip-position"));
         Assert.Equal(expectedText, tag.TextContent);
     }

@@ -112,7 +112,7 @@ internal abstract class DocsExampleBase : ComponentBase
                     new { name = "Chen Li", status = french ? "Terminé" : "Complete" }
                 }),
                 ("Sort", true)),
-            "tag" => New(("Color", "green"), ("Size", "small"), ("TooltipPosition", "top"),
+            "tag" => New(("Color", "green"), ("Size", "regular"), ("TooltipPosition", "top"),
                 ("ChildContent", Text(french ? "Approuvé" : "Approved"))),
             "text" => New(("ChildContent", Text(french ? "Corps du texte." : "Body text."))),
             "textarea" => New(("Id", "summary"), ("Name", "summary"), ("Label", french ? "Résumé" : "Summary"), ("Rows", 4)),
