@@ -55,9 +55,15 @@ public sealed record DocsComponentDescriptor(
                 ? "https://systeme-design.canada.ca/fr/demarrer/developper/html/"
                 : "https://design-system.canada.ca/en/start-to-use/develop/html/";
 
+        var officialReference = language == DocsLanguage.French
+            ? OfficialFrenchSlug
+            : OfficialEnglishSlug;
+        if (Uri.TryCreate(officialReference, UriKind.Absolute, out var officialUri))
+            return officialUri.AbsoluteUri;
+
         return language == DocsLanguage.French
-            ? $"https://systeme-design.canada.ca/fr/composants/{OfficialFrenchSlug}/"
-            : $"https://design-system.canada.ca/en/components/{OfficialEnglishSlug}/";
+            ? $"https://systeme-design.canada.ca/fr/composants/{officialReference}/"
+            : $"https://design-system.canada.ca/en/components/{officialReference}/";
     }
 }
 

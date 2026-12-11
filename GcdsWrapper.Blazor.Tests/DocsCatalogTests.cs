@@ -21,7 +21,7 @@ public sealed class DocsCatalogTests
             .ToHashSet();
         var actual = DocsCatalog.All.Select(item => item.WrapperType).ToArray();
 
-        Assert.Equal(42, DocsCatalog.All.Count);
+        Assert.Equal(43, DocsCatalog.All.Count);
         Assert.Equal(actual.Length, actual.Distinct().Count());
         Assert.True(expected.SetEquals(actual));
     }
@@ -60,6 +60,52 @@ public sealed class DocsCatalogTests
         Assert.Equal("/en/components/input", input.RouteFor(DocsLanguage.English));
         Assert.Equal("/fr/composants/champ-saisie", input.RouteFor(DocsLanguage.French));
         Assert.Same(input, DocsCatalog.FindByPath("fr/composants/champ-saisie"));
+    }
+
+    [Fact]
+    public void Tag_HasBilingualRoutesExampleAndStableOfficialReference()
+    {
+        var tag = DocsCatalog.FindByKey("tag")!;
+
+        Assert.Equal(typeof(GcdsTag), tag.WrapperType);
+        Assert.Equal("/en/components/tag", tag.RouteFor(DocsLanguage.English));
+        Assert.Equal("/fr/composants/etiquette-contenu", tag.RouteFor(DocsLanguage.French));
+        Assert.Contains("GcdsTag", tag.SnippetEnglish);
+        Assert.Contains("GcdsTag", tag.SnippetFrench);
+        Assert.Contains("gcds-tag/readme.md", tag.OfficialUrlFor(DocsLanguage.English));
+        Assert.Equal(
+            tag.OfficialUrlFor(DocsLanguage.English),
+            tag.OfficialUrlFor(DocsLanguage.French));
+    }
+
+    [Theory]
+    [InlineData(DocsLanguage.English, "Approved")]
+    [InlineData(DocsLanguage.French, "Approuvé")]
+    public void TagExample_RendersLocalizedConfiguredTag(DocsLanguage language, string expectedText)
+    {
+        using var context = CreateContext();
+        var descriptor = DocsCatalog.FindByKey("tag")!;
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(descriptor.RouteFor(language));
+
+        var component = context.Render<ComponentReference>(parameters =>
+            parameters.Add(page => page.Slug, descriptor.SlugFor(language)));
+        var tag = component.Find(".docs-preview gcds-tag");
+
+        Assert.Equal("green", tag.GetAttribute("color"));
+        Assert.Equal("regular", tag.GetAttribute("size"));
+        Assert.Equal("top", tag.GetAttribute("tooltip-position"));
+        Assert.Equal(expectedText, tag.TextContent);
+    }
+
+    [Fact]
+    public void Signature_ListsClickEventForLinkedVariant()
+    {
+        var signature = DocsCatalog.FindByKey("signature")!;
+
+        Assert.Contains("OnClick", signature.Events);
+        Assert.Contains("HasLink", signature.SnippetEnglish);
+        Assert.Contains("HasLink", signature.SnippetFrench);
     }
 
     [Fact]
