@@ -214,21 +214,26 @@ dotnet pack GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj -c Release -o artifacts
 
 ## Releasing
 
-Releases are created automatically when a supported semantic version tag is pushed. Update the `<Version>` in `GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj`, commit that change, then create and push an exactly matching tag:
+Release Please maintains independent release PRs for the core and Markdown packages. Use [Conventional Commit](https://www.conventionalcommits.org/) prefixes in commit messages, or in PR titles when squash merging:
 
-```shell
-git tag v0.1.1
-git push origin v0.1.1
+- `fix:` proposes a patch release.
+- `feat:` proposes a minor release.
+- `feat!:`, `fix!:`, or a `BREAKING CHANGE:` footer proposes a major release.
+- `docs:`, `test:`, and `chore:` changes do not create a release by themselves.
+
+Changes under `GcdsWrapper.Blazor/` contribute to the core release. Changes under `GcdsWrapper.Blazor.Markdown/` contribute to the independently versioned Markdown release. When releasable changes reach `main`, Release Please creates or updates the applicable release PR. Review that PR and merge it after CI passes; the merge updates the project version and changelog, creates the GitHub Release, and pushes the matching `v*.*.*` or `markdown-v*.*.*` tag.
+
+To request a specific version instead of the version inferred from Conventional Commits, add a commit footer such as:
+
+```text
+Release-As: 1.0.0
 ```
 
-The release workflow tests and verifies the package before publishing it to NuGet.org. After publication succeeds, it creates a GitHub Release with generated release notes and attaches the `.nupkg` and `.snupkg` files. Tags with a prerelease suffix, such as `v0.2.0-beta.1`, publish prerelease packages and are marked as prereleases on GitHub.
+The tag-triggered release workflow tests and verifies the package before publishing it to NuGet.org, then attaches the `.nupkg` and `.snupkg` files to the GitHub Release. Manually pushed tags remain supported for exceptional or prerelease releases. The tag version must exactly match the corresponding project version; prerelease tags such as `v0.5.0-beta.1` are marked as prereleases.
 
-Markdown releases use an independent version from `GcdsWrapper.Blazor.Markdown/GcdsWrapper.Blazor.Markdown.csproj` and `markdown-v*.*.*` tags, for example:
+Release Please uses the `RELEASE_PLEASE_TOKEN` Actions secret so its PRs and tags trigger the normal CI and publishing workflows. Configure that secret with a fine-grained personal access token limited to this repository and grant it read/write access to contents, pull requests, and issues. Repository Actions settings must also allow GitHub Actions to create pull requests.
 
-```shell
-git tag markdown-v0.1.0
-git push origin markdown-v0.1.0
-```
+Core releases use `v*.*.*` tags. Markdown releases use `markdown-v*.*.*` tags.
 
 The GitHub Pages workflow publishes the static demo from the released commit after the NuGet release workflow succeeds. It can also be run manually when a documentation-only deployment is needed.
 

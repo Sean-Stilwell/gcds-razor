@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "separate-pull-requests": true,
+  "packages": {
+    ".": {
+      "component": "GcdsWrapper.Blazor",
+      "package-name": "GcdsWrapper.Blazor",
+      "include-component-in-tag": false,
+      "version-file": "version.txt",
+      "extra-files": [
+        {
+          "type": "xml",
+          "path": "GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj",
+          "xpath": "//Project/PropertyGroup/Version"
+        }
+      ],
+      "exclude-paths": [
+        ".github",
+        "GcdsWrapper.Blazor.Markdown",
+        "GcdsWrapper.Blazor.Markdown.Tests",
+        "GcdsWrapper.Blazor.Tests",
+        "GcdsWrapper.Demo",
+        "skills"
+      ]
+    },
+    "GcdsWrapper.Blazor.Markdown": {
+      "component": "markdown",
+      "package-name": "GcdsWrapper.Blazor.Markdown",
+      "include-component-in-tag": true,
+      "tag-separator": "-",
+      "version-file": "version.txt",
+      "extra-files": [
+        {
+          "type": "xml",
+          "path": "GcdsWrapper.Blazor.Markdown.csproj",
+          "xpath": "//Project/PropertyGroup/Version"
+        }
+      ]
+    }
+  }
+}
