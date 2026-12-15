@@ -1,4 +1,5 @@
 {
   ".": "0.4.0",
-  "GcdsWrapper.Blazor.Markdown": "0.1.1"
+  "GcdsWrapper.Blazor.Markdown": "0.1.1",
+  "GcdsWrapper.Blazor.Templates": "0.1.0"
 }
