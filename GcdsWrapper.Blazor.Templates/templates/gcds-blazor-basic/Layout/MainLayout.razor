@@ -9,6 +9,8 @@
                 Name="q"
                 Placeholder="@(IsFrench ? "Rechercher" : "Search")" />
 
+    <GcdsTopicMenu @key="Language" Lang="@Language" Home slot="menu" />
+
     <GcdsBreadcrumbs slot="breadcrumb">
         <GcdsBreadcrumbsItem Href="@HomeHref">@(IsFrench ? "Accueil" : "Home")</GcdsBreadcrumbsItem>
     </GcdsBreadcrumbs>
