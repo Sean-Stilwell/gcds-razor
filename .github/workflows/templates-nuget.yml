@@ -1,0 +1,172 @@
+name: Publish GCDS Templates NuGet package
+
+on:
+  push:
+    tags:
+      - "templates-v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: templates-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Pack and verify Templates
+    runs-on: ubuntu-latest
+    outputs:
+      package_version: ${{ steps.version.outputs.package_version }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Validate package version
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#templates-v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag '$GITHUB_REF_NAME' is not a supported Templates semantic version tag." >&2
+            exit 1
+          fi
+
+          project_version="$(dotnet msbuild GcdsWrapper.Blazor.Templates/GcdsWrapper.Blazor.Templates.csproj \
+            -getProperty:Version -nologo)"
+          if [[ "$version" != "$project_version" ]]; then
+            echo "Tag version '$version' does not match Templates project version '$project_version'." >&2
+            exit 1
+          fi
+
+          echo "package_version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore package projects
+        run: |
+          dotnet restore GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj
+          dotnet restore GcdsWrapper.Blazor.Templates/GcdsWrapper.Blazor.Templates.csproj
+
+      - name: Pack local packages
+        shell: bash
+        run: |
+          core_version="$(dotnet msbuild GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj -getProperty:Version -nologo)"
+          dotnet pack GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj \
+            -c Release --no-restore --output artifacts \
+            --property:PackageVersion="$core_version" \
+            --property:TreatWarningsAsErrors=true
+          dotnet pack GcdsWrapper.Blazor.Templates/GcdsWrapper.Blazor.Templates.csproj \
+            -c Release --no-restore --output artifacts \
+            --property:PackageVersion=${{ steps.version.outputs.package_version }} \
+            --property:TreatWarningsAsErrors=true
+
+      - name: Verify package in a generated app
+        shell: bash
+        run: |
+          template_package="artifacts/GcdsWrapper.Blazor.Templates.${{ steps.version.outputs.package_version }}.nupkg"
+          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/.template.config/template.json'
+          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/THIRD-PARTY-NOTICES.md'
+
+          dotnet new install "$template_package"
+          dotnet new list gcds-blazor-basic | grep -q 'gcds-blazor-basic'
+
+          smoke="$RUNNER_TEMP/GcdsWrapper.TemplatePackageSmokeTest"
+          dotnet new gcds-blazor-basic --name PackageSmokeTest --output "$smoke"
+          test -f "$smoke/PackageSmokeTest.csproj"
+          ! grep -R -n 'GcdsBasicPage' "$smoke"
+          grep -q 'PackageReference Include="GcdsWrapper.Blazor" Version="0.4.0"' "$smoke/PackageSmokeTest.csproj"
+
+          dotnet restore "$smoke/PackageSmokeTest.csproj" \
+            --source "$GITHUB_WORKSPACE/artifacts" \
+            --source https://api.nuget.org/v3/index.json
+          dotnet publish "$smoke/PackageSmokeTest.csproj" -c Release --no-restore \
+            --property:TreatWarningsAsErrors=true
+          test -f "$smoke/bin/Release/net10.0/publish/wwwroot/_content/GcdsWrapper.Blazor/gcdsInterop.js"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GcdsWrapper.Blazor.Templates-${{ steps.version.outputs.package_version }}
+          path: artifacts/GcdsWrapper.Blazor.Templates.${{ steps.version.outputs.package_version }}.nupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish Templates to NuGet.org
+    runs-on: ubuntu-latest
+    needs: build
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download package artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: GcdsWrapper.Blazor.Templates-${{ needs.build.outputs.package_version }}
+          path: artifacts
+
+      - name: Authenticate to NuGet.org
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        run: >-
+          dotnet nuget push artifacts/*.nupkg
+          --api-key ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+  release:
+    name: Attach Templates package to GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build, publish]
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: GcdsWrapper.Blazor.Templates-${{ needs.build.outputs.package_version }}
+          path: artifacts
+
+      - name: Attach Templates package to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IS_PRERELEASE: ${{ needs.build.outputs.is_prerelease }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.nupkg --clobber
+          else
+            prerelease_args=()
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              prerelease_args+=(--prerelease)
+            fi
+
+            gh release create "$GITHUB_REF_NAME" \
+              artifacts/*.nupkg \
+              --verify-tag \
+              --generate-notes \
+              "${prerelease_args[@]}"
+          fi
+

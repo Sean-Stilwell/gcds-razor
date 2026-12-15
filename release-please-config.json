@@ -19,6 +19,7 @@
         ".github",
         "GcdsWrapper.Blazor.Markdown",
         "GcdsWrapper.Blazor.Markdown.Tests",
+        "GcdsWrapper.Blazor.Templates",
         "GcdsWrapper.Blazor.Tests",
         "GcdsWrapper.Demo",
         "skills"
@@ -34,6 +35,21 @@
         {
           "type": "xml",
           "path": "GcdsWrapper.Blazor.Markdown.csproj",
+          "xpath": "//Project/PropertyGroup/Version"
+        }
+      ]
+    },
+    "GcdsWrapper.Blazor.Templates": {
+      "component": "templates",
+      "package-name": "GcdsWrapper.Blazor.Templates",
+      "initial-version": "0.1.0",
+      "include-component-in-tag": true,
+      "tag-separator": "-",
+      "version-file": "version.txt",
+      "extra-files": [
+        {
+          "type": "xml",
+          "path": "GcdsWrapper.Blazor.Templates.csproj",
           "xpath": "//Project/PropertyGroup/Version"
         }
       ]

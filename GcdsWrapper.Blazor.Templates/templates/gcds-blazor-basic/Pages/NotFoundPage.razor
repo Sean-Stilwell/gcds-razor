@@ -1,0 +1,14 @@
+<PageTitle>Page not found | Page introuvable</PageTitle>
+
+<GcdsContainer id="main-content" Layout="page" Tag="main">
+    <GcdsHeading Tag="h1">Page not found | Page introuvable</GcdsHeading>
+    <GcdsText>The requested page could not be found. <GcdsLink Href="@EnglishHref">Go to the English home page.</GcdsLink></GcdsText>
+    <GcdsText>La page demandée est introuvable. <GcdsLink Href="@FrenchHref">Allez à la page d’accueil française.</GcdsLink></GcdsText>
+</GcdsContainer>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private string EnglishHref => Navigation.ToAbsoluteUri("en").ToString();
+    private string FrenchHref => Navigation.ToAbsoluteUri("fr").ToString();
+}

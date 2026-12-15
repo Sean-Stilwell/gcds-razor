@@ -1,0 +1,61 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<GcdsHeader Lang="@Language" LangHref="@LanguageHref" SkipToHref="#main-content">
+    <GcdsSearch slot="search"
+                Id="site-search"
+                Name="q"
+                lang="@Language"
+                Placeholder="Canada.ca"
+                @bind-Value="searchQuery" />
+
+    <GcdsTopicMenu @key="Language" Lang="@Language" Home slot="menu" />
+
+    <GcdsBreadcrumbs slot="breadcrumb">
+        <GcdsBreadcrumbsItem Href="@HomeHref">@(IsFrench ? "Accueil" : "Home")</GcdsBreadcrumbsItem>
+    </GcdsBreadcrumbs>
+</GcdsHeader>
+
+@Body
+
+<GcdsFooter Lang="@Language"
+            Display="full"
+            ContextualHeading="@(IsFrench ? "Nom du ministère (FR)" : "Department Name (EN)")"
+            ContextualLinks="@FooterLinks" />
+
+@code {
+    private string? searchQuery;
+
+    private bool IsFrench => Navigation.ToBaseRelativePath(Navigation.Uri)
+        .StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+
+    private string Language => IsFrench ? "fr" : "en";
+    private string LanguageHref => Navigation.ToAbsoluteUri(IsFrench ? "en" : "fr").ToString();
+    private string HomeHref => Navigation.ToAbsoluteUri(IsFrench ? "fr" : "en").ToString();
+
+    private IReadOnlyDictionary<string, string> FooterLinks => IsFrench
+        ? new Dictionary<string, string>
+        {
+            ["Exemple de lien 1"] = "#",
+            ["Exemple de lien 2"] = "#",
+            ["Exemple de lien 3"] = "#"
+        }
+        : new Dictionary<string, string>
+        {
+            ["Sample Link 1"] = "#",
+            ["Sample Link 2"] = "#",
+            ["Sample Link 3"] = "#"
+        };
+
+    protected override void OnInitialized() => Navigation.LocationChanged += HandleLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) =>
+        await JS.InvokeVoidAsync("gcdsBasicPage.setLanguage", Language);
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs args) =>
+        _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= HandleLocationChanged;
+}

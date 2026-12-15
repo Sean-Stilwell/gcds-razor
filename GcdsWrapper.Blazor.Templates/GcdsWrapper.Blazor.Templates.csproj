@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.1.0</Version>
+    <PackageId>GcdsWrapper.Blazor.Templates</PackageId>
+    <Title>GCDS Wrapper for Blazor Templates</Title>
+    <Authors>Sean Stilwell</Authors>
+    <Description>dotnet new templates for creating Blazor applications with GcdsWrapper.Blazor.</Description>
+    <Copyright>Copyright (c) Sean Stilwell 2026</Copyright>
+    <PackageType>Template</PackageType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://seanstilwell.ca/gcds-razor/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Sean-Stilwell/gcds-razor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>dotnet-new;templates;blazor;webassembly;gcds;canada;design-system</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoBuild>true</NoBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="templates\**\*"
+             Exclude="templates\**\bin\**;templates\**\obj\**"
+             Pack="true"
+             PackagePath="content" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
