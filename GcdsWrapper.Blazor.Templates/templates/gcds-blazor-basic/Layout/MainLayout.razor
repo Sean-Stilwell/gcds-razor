@@ -7,7 +7,9 @@
     <GcdsSearch slot="search"
                 Id="site-search"
                 Name="q"
-                Placeholder="@(IsFrench ? "Rechercher" : "Search")" />
+                lang="@Language"
+                Placeholder="Canada.ca"
+                @bind-Value="searchQuery" />
 
     <GcdsTopicMenu @key="Language" Lang="@Language" Home slot="menu" />
 
@@ -24,6 +26,8 @@
             ContextualLinks="@FooterLinks" />
 
 @code {
+    private string? searchQuery;
+
     private bool IsFrench => Navigation.ToBaseRelativePath(Navigation.Uri)
         .StartsWith("fr", StringComparison.OrdinalIgnoreCase);
 
