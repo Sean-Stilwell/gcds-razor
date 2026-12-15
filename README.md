@@ -1,16 +1,20 @@
 # GCDS Wrapper for Blazor
 
-![Main package NuGet Version](https://img.shields.io/nuget/v/GcdsWrapper.Blazor)
-![Main package NuGet Downloads](https://img.shields.io/nuget/dt/GcdsWrapper.Blazor)
-![Main package GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Sean-Stilwell/gcds-razor/.github%2Fworkflows%2Fci.yml)
-
 Thin, idiomatic Blazor wrappers for the official [GC Design System (GCDS) components](https://design-system.canada.ca/en/). The library maps Razor parameters and events to the upstream web components; it does not reimplement their markup or styles.
 
 This version targets **.NET 10** and pins `@gcds-core/components` **1.8.0**.
 
 The repository also contains `GcdsWrapper.Blazor.Markdown`, an independently versioned package that renders Markdown using these wrappers and accessible semantic HTML.
 
-## What is included
+`GcdsWrapper.Blazor.Templates` is an independently versioned .NET template package for starting applications with the wrapper already configured.
+
+## Main Package (GcdsWrapper.Blazor)
+
+![Main package NuGet Version](https://img.shields.io/nuget/v/GcdsWrapper.Blazor)
+![Main package NuGet Downloads](https://img.shields.io/nuget/dt/GcdsWrapper.Blazor)
+![Main package GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Sean-Stilwell/gcds-razor/.github%2Fworkflows%2Fci.yml)
+
+### What is included
 
 - A Blazor component for every custom element in the pinned GCDS release
 - Typed parameters for commonly used GCDS attributes, with unmatched attributes passed through
@@ -23,7 +27,7 @@ Available wrappers include:
 
 `GcdsAlert`, `GcdsBreadcrumbs`, `GcdsBreadcrumbsItem`, `GcdsButton`, `GcdsCard`, `GcdsCheckboxes`, `GcdsContainer`, `GcdsDateInput`, `GcdsDateModified`, `GcdsDetails`, `GcdsErrorMessage`, `GcdsErrorSummary`, `GcdsFieldset`, `GcdsFileUploader`, `GcdsFooter`, `GcdsGrid`, `GcdsGridCol`, `GcdsHeader`, `GcdsHeading`, `GcdsHint`, `GcdsIcon`, `GcdsInput`, `GcdsLabel`, `GcdsLangToggle`, `GcdsLink`, `GcdsNavGroup`, `GcdsNavLink`, `GcdsNotice`, `GcdsPagination`, `GcdsRadios`, `GcdsSearch`, `GcdsSelect`, `GcdsSideNav`, `GcdsSignature`, `GcdsSrOnly`, `GcdsStepper`, `GcdsTable`, `GcdsTag`, `GcdsText`, `GcdsTextarea`, `GcdsTopNav`, and `GcdsTopicMenu`.
 
-## Installation
+### Installation
 
 Install the package from NuGet:
 
@@ -51,7 +55,7 @@ Render `GcdsAssets` once near the root of the app, such as in `App.razor`:
 
 `GcdsAssets` loads the official stylesheet and ES module from the GCDS CDN. Loading is idempotent, so duplicate instances do not add duplicate assets.
 
-## Basic usage
+### Basic usage
 
 Component parameters use PascalCase and are emitted as the corresponding kebab-case GCDS attributes. For example, `CardTitleTag` becomes `card-title-tag`.
 
@@ -76,7 +80,7 @@ Component parameters use PascalCase and are emitted as the corresponding kebab-c
 Use `AdditionalAttributes` for native attributes or upstream GCDS attributes that do not yet have a typed parameter.
 Named slots can be supplied as child markup. The card's `title` slot accepts rich content while `CardTitle` provides its text fallback.
 
-## Forms and validation
+### Forms and validation
 
 The form wrappers derive from Blazor's `InputBase<TValue>`, so they support `@bind-Value`, `EditContext` field notifications, data-annotation validation, and GCDS validation events.
 
@@ -122,7 +126,7 @@ The form wrappers derive from Blazor's `InputBase<TValue>`, so they support `@bi
 
 Checkbox, radio, and autocomplete data can be supplied with `GcdsCheckboxOption`, `GcdsRadioOption`, and `GcdsSuggestionOption`. Structured properties such as options, table columns, and table data also accept the JSON string supported by GCDS or a serializable .NET object.
 
-## Events
+### Events
 
 Wrappers expose supported custom events as Blazor callbacks, including `OnBlur`, `OnChange`, `OnClick`, `OnDismiss`, `OnFocus`, `OnInput`, `OnRemoveFile`, `OnSubmit`, `OnTableStateChange`, and validation callbacks. General wrapper events use `GcdsEventArgs`, whose detail can be deserialized to a .NET type.
 
@@ -142,7 +146,7 @@ Wrappers expose supported custom events as Blazor callbacks, including `OnBlur`,
 
 Form wrappers provide strongly typed value callbacks where applicable, such as `OnInput`, `OnChange`, `OnSubmit`, and `OnSuggestionSelected`.
 
-## Interactive documentation
+### Interactive documentation
 
 Run the bilingual WebAssembly documentation site:
 
@@ -154,7 +158,28 @@ Open `/en/components` or `/fr/composants`. Each component page provides a live e
 
 The Markdown package is documented at `/en/markdown` and `/fr/markdown`.
 
-## Markdown package
+## Basic page project template (GcdsWrapper.Blazor.Templates)
+
+Install the template package and create a .NET 10 standalone Blazor WebAssembly application based on the official GCDS basic page:
+
+```shell
+dotnet new install GcdsWrapper.Blazor.Templates
+dotnet new gcds-blazor-basic --name MyApp
+cd MyApp
+dotnet run
+```
+
+The generated application has English and French pages at `/en` and `/fr`; `/` redirects to `/en`. It includes a working language toggle, localized metadata, header, search, breadcrumbs, accessible heading hierarchy, date modified, and full footer. Search URLs, breadcrumb links, footer links, content, metadata, and the date modified are intentionally marked for customization.
+
+The template package is versioned separately from the wrapper package and pins the `GcdsWrapper.Blazor` version it was tested against. Upgrade that package reference deliberately after reviewing the wrapper and upstream GCDS release notes.
+
+Uninstall the templates with:
+
+```shell
+dotnet new uninstall GcdsWrapper.Blazor.Templates
+```
+
+## Markdown package (GcdsWrapper.Blazor.Markdown)
 
 ![Markdown package NuGet Version](https://img.shields.io/nuget/v/GcdsWrapper.Blazor.Markdown)
 ![Markdown package NuGet Downloads](https://img.shields.io/nuget/dt/GcdsWrapper.Blazor.Markdown)
@@ -210,18 +235,20 @@ To create and verify the release packages:
 
 ```shell
 dotnet pack GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj -c Release -o artifacts
+dotnet pack GcdsWrapper.Blazor.Markdown/GcdsWrapper.Blazor.Markdown.csproj -c Release -o artifacts
+dotnet pack GcdsWrapper.Blazor.Templates/GcdsWrapper.Blazor.Templates.csproj -c Release -o artifacts
 ```
 
 ## Releasing
 
-Release Please maintains independent release PRs for the core and Markdown packages. Use [Conventional Commit](https://www.conventionalcommits.org/) prefixes in commit messages, or in PR titles when squash merging:
+Release Please maintains independent release PRs for the core, Markdown, and Templates packages. Use [Conventional Commit](https://www.conventionalcommits.org/) prefixes in commit messages, or in PR titles when squash merging:
 
 - `fix:` proposes a patch release.
 - `feat:` proposes a minor release.
 - `feat!:`, `fix!:`, or a `BREAKING CHANGE:` footer proposes a major release.
 - `docs:`, `test:`, and `chore:` changes do not create a release by themselves.
 
-Changes under `GcdsWrapper.Blazor/` contribute to the core release. Changes under `GcdsWrapper.Blazor.Markdown/` contribute to the independently versioned Markdown release. When releasable changes reach `main`, Release Please creates or updates the applicable release PR. Review that PR and merge it after CI passes; the merge updates the project version and changelog, creates the GitHub Release, and pushes the matching `v*.*.*` or `markdown-v*.*.*` tag.
+Changes under `GcdsWrapper.Blazor/` contribute to the core release. Changes under `GcdsWrapper.Blazor.Markdown/` and `GcdsWrapper.Blazor.Templates/` contribute to their independently versioned releases. When releasable changes reach `main`, Release Please creates or updates the applicable release PR. Review that PR and merge it after CI passes; the merge updates the project version and changelog, creates the GitHub Release, and pushes the matching `v*.*.*`, `markdown-v*.*.*`, or `templates-v*.*.*` tag.
 
 To request a specific version instead of the version inferred from Conventional Commits, add a commit footer such as:
 
@@ -229,11 +256,11 @@ To request a specific version instead of the version inferred from Conventional 
 Release-As: 1.0.0
 ```
 
-The tag-triggered release workflow tests and verifies the package before publishing it to NuGet.org, then attaches the `.nupkg` and `.snupkg` files to the GitHub Release. Manually pushed tags remain supported for exceptional or prerelease releases. The tag version must exactly match the corresponding project version; prerelease tags such as `v0.5.0-beta.1` are marked as prereleases.
+The tag-triggered release workflows test and verify each package before publishing it to NuGet.org. Core and Markdown releases attach `.nupkg` and `.snupkg` files to their GitHub Releases; the content-only Templates release attaches its `.nupkg`. Manually pushed tags remain supported for exceptional or prerelease releases. The tag version must exactly match the corresponding project version; prerelease tags such as `v0.5.0-beta.1` are marked as prereleases.
 
 Release Please uses the `RELEASE_PLEASE_TOKEN` Actions secret so its PRs and tags trigger the normal CI and publishing workflows. Configure that secret with a fine-grained personal access token limited to this repository and grant it read/write access to contents, pull requests, and issues. Repository Actions settings must also allow GitHub Actions to create pull requests.
 
-Core releases use `v*.*.*` tags. Markdown releases use `markdown-v*.*.*` tags.
+Core releases use `v*.*.*` tags. Markdown releases use `markdown-v*.*.*` tags. Template releases use `templates-v*.*.*` tags.
 
 The GitHub Pages workflow publishes the static demo from the released commit after the NuGet release workflow succeeds. It can also be run manually when a documentation-only deployment is needed.
 
