@@ -42,6 +42,7 @@
     "GcdsWrapper.Blazor.Templates": {
       "component": "templates",
       "package-name": "GcdsWrapper.Blazor.Templates",
+      "initial-version": "0.1.0",
       "include-component-in-tag": true,
       "tag-separator": "-",
       "version-file": "version.txt",
