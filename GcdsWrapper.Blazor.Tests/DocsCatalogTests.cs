@@ -119,7 +119,7 @@ public sealed class DocsCatalogTests
     }
 
     [Fact]
-    public void SideNavigation_GroupsItemsAndMarksCurrentRoute()
+    public void SideNavigation_ListsAllComponentsInOneGroupAndMarksCurrentRoute()
     {
         using var context = CreateContext();
         var current = DocsCatalog.FindByKey("button")!;
@@ -128,13 +128,16 @@ public sealed class DocsCatalogTests
             .Add(item => item.Language, DocsLanguage.English)
             .Add(item => item.Current, current));
 
-        Assert.Equal(Enum.GetValues<DocsCategory>().Length, component.FindAll("gcds-nav-group").Count);
-        Assert.Contains(component.FindAll("gcds-nav-link"), link =>
+        var group = Assert.Single(component.FindAll("gcds-nav-group"));
+        Assert.Equal("Components", group.GetAttribute("menu-label"));
+        Assert.Equal("true", group.GetAttribute("open"));
+
+        var links = group.QuerySelectorAll("gcds-nav-link");
+        Assert.Equal(DocsCatalog.All.Select(item => item.RouteFor(DocsLanguage.English)),
+            links.Select(link => new Uri(link.GetAttribute("href")!).AbsolutePath));
+        Assert.Contains(links, link =>
             link.GetAttribute("href")?.EndsWith(current.RouteFor(DocsLanguage.English), StringComparison.Ordinal) == true &&
             link.GetAttribute("current") == "true");
-        Assert.Equal("true", component.FindAll("gcds-nav-group")
-            .Single(group => group.GetAttribute("menu-label") == DocsCatalog.CategoryName(current.Category).English)
-            .GetAttribute("open"));
         Assert.Equal("Component documentation", component.Find("nav").GetAttribute("aria-label"));
     }
 
