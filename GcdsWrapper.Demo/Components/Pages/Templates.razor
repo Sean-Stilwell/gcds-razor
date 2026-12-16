@@ -1,0 +1,75 @@
+@page "/en/templates"
+@page "/fr/modeles"
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<PageTitle>@Title</PageTitle>
+<GcdsHeading Tag="h1">@Title</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Créez une application Blazor WebAssembly autonome et bilingue avec le modèle gcds-blazor-basic. Le modèle configure GcdsWrapper.Blazor et les styles du Système de design GC pour vous."
+        : "Use the gcds-blazor-basic template to create a standalone bilingual Blazor WebAssembly app. The template sets up GcdsWrapper.Blazor and the GC Design System styles for you.")
+</GcdsText>
+<GcdsButton Type="GcdsButtonType.Link" Href="https://www.nuget.org/packages/GcdsWrapper.Blazor.Templates/" Target="_blank" Rel="noopener noreferrer">
+    @(IsFrench ? "Voir le paquet sur NuGet" : "View package on NuGet")
+</GcdsButton>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Installer le modèle" : "Install the template")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Installez le SDK .NET 10, puis exécutez cette commande dans un terminal. Les versions du paquet de modèles et de la bibliothèque GcdsWrapper.Blazor évoluent indépendamment."
+        : "Install the .NET 10 SDK, then run this command in a terminal. The templates package and the GcdsWrapper.Blazor library are versioned independently.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="dotnet new install GcdsWrapper.Blazor.Templates" />
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Créer votre première application" : "Create your first app")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Dans le dossier où vous souhaitez créer le projet, exécutez ces commandes pour créer le dossier MyApp et démarrer l’application."
+        : "Run these commands from the parent directory to create the MyApp folder and start the app.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="@CreateSnippet" />
+<GcdsText>
+    @(IsFrench
+        ? "Ouvrez l’adresse locale affichée dans le terminal. La racine (/) redirige vers la page anglaise (/en). Utilisez le sélecteur de langue pour afficher la page française (/fr)."
+        : "Open the local URL shown in the terminal. The root (/) redirects to the English page (/en). Use the language toggle to open the French page (/fr).")
+</GcdsText>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Contenu du modèle" : "What’s included")</GcdsHeading>
+<GcdsText>
+    @(IsFrench
+        ? "Les deux pages partagent un en-tête avec une fonction de recherche, un fil d’Ariane et un pied de page. Chaque page comprend des titres et une date de modification. Le modèle charge une version fixe de la feuille de style CSS Shortcuts."
+        : "Both pages share a header with search, breadcrumbs and a footer. Each page includes a heading hierarchy and a date modified. The template loads a pinned version of the CSS Shortcuts stylesheet.")
+</GcdsText>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Personnaliser votre application" : "Customize your app")</GcdsHeading>
+<GcdsText>
+    <ul>
+        <li>
+            @(IsFrench ? "Dans" : "In") <code>Pages/BasicPageEnglish.razor</code>
+            @(IsFrench ? "et" : "and") <code>Pages/BasicPageFrench.razor</code>@(IsFrench
+                ? ", remplacez les mentions TODO, adaptez les métadonnées à chaque langue et actualisez la date de modification de chaque page."
+                : ", replace the TODO content, localize the metadata and update each page’s date modified.")
+        </li>
+        <li>
+            @(IsFrench ? "Dans" : "In") <code>Layout/MainLayout.razor</code>@(IsFrench
+                ? ", configurez la destination de la recherche et les liens du fil d’Ariane et du pied de page contextuel."
+                : ", set the search destination and update the breadcrumb and contextual footer links.")
+        </li>
+    </ul>
+</GcdsText>
+
+<GcdsHeading Tag="h2">@(IsFrench ? "Désinstaller le modèle" : "Uninstall the template")</GcdsHeading>
+<CodeBlock Language="@Language" Code="dotnet new uninstall GcdsWrapper.Blazor.Templates" />
+
+@code {
+    private const string CreateSnippet = "dotnet new gcds-blazor-basic --name MyApp\ncd MyApp\ndotnet run";
+
+    private DocsLanguage Language => DocsLanguageExtensions.FromPath(Navigation.ToBaseRelativePath(Navigation.Uri));
+    private bool IsFrench => Language == DocsLanguage.French;
+    private string Title => IsFrench ? "Modèles de projet Blazor GCDS" : "GCDS Blazor project templates";
+
+    protected override void OnInitialized() => Navigation.LocationChanged += HandleLocationChanged;
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+    public void Dispose() => Navigation.LocationChanged -= HandleLocationChanged;
+}
