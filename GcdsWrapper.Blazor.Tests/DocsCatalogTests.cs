@@ -119,7 +119,7 @@ public sealed class DocsCatalogTests
     }
 
     [Fact]
-    public void SideNavigation_GroupsItemsAndMarksCurrentRoute()
+    public void SideNavigation_ListsAllComponentsInOneGroupAndMarksCurrentRoute()
     {
         using var context = CreateContext();
         var current = DocsCatalog.FindByKey("button")!;
@@ -128,13 +128,16 @@ public sealed class DocsCatalogTests
             .Add(item => item.Language, DocsLanguage.English)
             .Add(item => item.Current, current));
 
-        Assert.Equal(Enum.GetValues<DocsCategory>().Length, component.FindAll("gcds-nav-group").Count);
-        Assert.Contains(component.FindAll("gcds-nav-link"), link =>
+        var group = Assert.Single(component.FindAll("gcds-nav-group"));
+        Assert.Equal("Components", group.GetAttribute("menu-label"));
+        Assert.Equal("true", group.GetAttribute("open"));
+
+        var links = group.QuerySelectorAll("gcds-nav-link");
+        Assert.Equal(DocsCatalog.All.Select(item => item.RouteFor(DocsLanguage.English)),
+            links.Select(link => new Uri(link.GetAttribute("href")!).AbsolutePath));
+        Assert.Contains(links, link =>
             link.GetAttribute("href")?.EndsWith(current.RouteFor(DocsLanguage.English), StringComparison.Ordinal) == true &&
             link.GetAttribute("current") == "true");
-        Assert.Equal("true", component.FindAll("gcds-nav-group")
-            .Single(group => group.GetAttribute("menu-label") == DocsCatalog.CategoryName(current.Category).English)
-            .GetAttribute("open"));
         Assert.Equal("Component documentation", component.Find("nav").GetAttribute("aria-label"));
     }
 
@@ -250,26 +253,38 @@ public sealed class DocsCatalogTests
         Assert.Empty(component.FindAll("table.docs-api"));
     }
 
-    [Fact]
-    public void ComponentIndex_ArrangesCardsInResponsiveGcdsGrids()
+    [Theory]
+    [InlineData("en/components")]
+    [InlineData("fr/composants")]
+    public void Layout_KeepsCorePackageAsHomeLink(string route)
     {
         using var context = CreateContext();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
-        navigation.NavigateTo("en/components");
+        navigation.NavigateTo(route);
 
-        var component = context.Render<ComponentIndex>();
-        var grids = component.FindAll("gcds-grid");
+        var layout = context.Render<DocsLayout>(parameters => parameters
+            .Add(item => item.Body, builder => builder.AddContent(0, "Home")));
 
-        Assert.Equal(Enum.GetValues<DocsCategory>().Length, grids.Count);
-        Assert.Equal(DocsCatalog.All.Count, component.FindAll("gcds-grid > gcds-card").Count);
-        Assert.All(grids, grid =>
-        {
-            Assert.Equal("1fr", grid.GetAttribute("columns"));
-            Assert.Equal("1fr 1fr", grid.GetAttribute("columns-tablet"));
-            Assert.Equal("1fr 1fr", grid.GetAttribute("columns-desktop"));
-            Assert.Equal("300", grid.GetAttribute("gap"));
-            Assert.Equal("true", grid.GetAttribute("equal-row-height"));
-        });
+        var home = layout.Find("gcds-nav-link[slot='home']");
+        Assert.Equal("GCDS Blazor Wrapper", home.TextContent.Trim());
+        Assert.Equal(navigation.Uri, home.GetAttribute("href"));
+        Assert.Equal("true", home.GetAttribute("current"));
+    }
+
+    [Theory]
+    [InlineData("en/components", "We also offer the following tools for this package:", "/en/markdown", "/en/templates", "/en/agent-skill")]
+    [InlineData("fr/composants", "Nous proposons également les outils suivants pour ce paquet:", "/fr/markdown", "/fr/modeles", "/fr/competence-agent")]
+    public void ComponentIndex_LinksToLocalizedToolsBeforeInstallation(
+        string route, string introduction, string markdown, string templates, string skill)
+    {
+        using var context = CreateContext();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(route);
+
+        var page = context.Render<ComponentIndex>();
+
+        Assert.StartsWith(introduction, page.Find("gcds-button + gcds-text").TextContent.TrimStart());
+        Assert.Equal(new[] { markdown, templates, skill }, page.FindAll("gcds-button + gcds-text ul li gcds-link")
+            .Select(link => new Uri(link.GetAttribute("href")!).AbsolutePath));
     }
 
     [Theory]
@@ -304,16 +319,40 @@ public sealed class DocsCatalogTests
         var component = context.Render<ComponentIndex>();
 
         Assert.Contains("GCDS Blazor components", component.Markup);
-        Assert.Contains("Component reference", component.Markup);
+        Assert.Empty(component.FindAll("gcds-card"));
 
         navigation.NavigateTo("fr/composants");
 
         component.WaitForAssertion(() =>
         {
             Assert.Contains("Composants Blazor GCDS", component.Markup);
-            Assert.Contains("Référence des composants", component.Markup);
-            Assert.DoesNotContain("Component reference", component.Markup);
+            Assert.Empty(component.FindAll("gcds-card"));
+            Assert.DoesNotContain("GCDS Blazor components", component.Markup);
         });
+    }
+
+    [Theory]
+    [InlineData("en/templates", "GCDS Blazor project templates", "Customize your app")]
+    [InlineData("fr/modeles", "Modèles de projet Blazor GCDS", "Personnaliser votre application")]
+    public void TemplatesPage_RendersLocalizedSetupAndCustomization(string route, string heading, string customization)
+    {
+        using var context = CreateContext();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(route);
+
+        var page = context.Render<GcdsWrapper.Demo.Components.Pages.Templates>();
+
+        Assert.Equal(heading, page.Find("gcds-heading[tag='h1']").TextContent.Trim());
+        Assert.Contains(customization, page.Markup);
+        Assert.Contains("Pages/BasicPageEnglish.razor", page.Markup);
+        Assert.Contains("Pages/BasicPageFrench.razor", page.Markup);
+        Assert.Contains("Layout/MainLayout.razor", page.Markup);
+        Assert.Contains("https://www.nuget.org/packages/GcdsWrapper.Blazor.Templates/", page.Markup);
+        Assert.Equal(new[]
+        {
+            "dotnet new install GcdsWrapper.Blazor.Templates",
+            "dotnet new gcds-blazor-basic --name MyApp\ncd MyApp\ndotnet run",
+            "dotnet new uninstall GcdsWrapper.Blazor.Templates"
+        }, page.FindAll(".docs-code code").Select(code => code.TextContent.Trim().ReplaceLineEndings("\n")));
     }
 
     [Theory]
@@ -345,7 +384,9 @@ public sealed class DocsCatalogTests
     [Theory]
     [InlineData("en/agent-skill", "http://localhost/fr/competence-agent", "Agent skill")]
     [InlineData("fr/competence-agent", "http://localhost/en/agent-skill", "Compétence d’agent")]
-    public void Layout_PreservesAgentSkillDestinationWhenSwitchingLanguage(
+    [InlineData("en/templates", "http://localhost/fr/modeles", "Templates")]
+    [InlineData("fr/modeles", "http://localhost/en/templates", "Modèles")]
+    public void Layout_PreservesStandalonePageWhenSwitchingLanguage(
         string route,
         string expectedHref,
         string expectedLinkText)
@@ -355,12 +396,12 @@ public sealed class DocsCatalogTests
         navigation.NavigateTo(route);
 
         var layout = context.Render<DocsLayout>(parameters => parameters
-            .Add(item => item.Body, builder => builder.AddContent(0, "Agent skill")));
+            .Add(item => item.Body, builder => builder.AddContent(0, expectedLinkText)));
 
         Assert.Equal(expectedHref, layout.Find("gcds-lang-toggle").GetAttribute("href"));
-        var skillLink = layout.FindAll("gcds-nav-link")
+        var currentLink = layout.FindAll("gcds-nav-link")
             .Single(link => link.TextContent.Trim() == expectedLinkText);
-        Assert.Equal("true", skillLink.GetAttribute("current"));
+        Assert.Equal("true", currentLink.GetAttribute("current"));
         Assert.Equal("false", layout.FindAll("gcds-nav-link").First().GetAttribute("current"));
     }
 

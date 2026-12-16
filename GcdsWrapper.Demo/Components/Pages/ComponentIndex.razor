@@ -19,6 +19,24 @@
     GitHub
 </GcdsButton>
 
+<GcdsText MarginTop="400">
+    @(IsFrench ? "Nous proposons également les outils suivants pour ce paquet:" : "We also offer the following tools for this package:")
+    <ul>
+        <li>
+            <GcdsLink Href="@SiteHref(Language.MarkdownRoute())">Markdown</GcdsLink>
+            @(IsFrench ? "- Affichez du contenu Markdown avec les composants du Système de design GC." : "- Render Markdown with GC Design System components.")
+        </li>
+        <li>
+            <GcdsLink Href="@SiteHref(Language.TemplatesRoute())">@(IsFrench ? "Modèles" : "Templates")</GcdsLink>
+            @(IsFrench ? "- Créez une application bilingue préconfigurée." : "- Start a bilingual app with the wrapper already configured.")
+        </li>
+        <li>
+            <GcdsLink Href="@SiteHref(Language.AgentSkillRoute())">@(IsFrench ? "Compétence d’agent" : "Agent skill")</GcdsLink>
+            @(IsFrench ? "- Aidez votre agent de programmation à utiliser les composants Blazor GCDS." : "- Give coding agents guidance on using GCDS Blazor components.")
+        </li>
+    </ul>
+</GcdsText>
+
 <GcdsHeading Tag="h2">@(IsFrench ? "Installation" : "Installation")</GcdsHeading>
 <GcdsText>
     @(IsFrench
@@ -50,22 +68,11 @@
         : "GcdsAssets loads the official stylesheet and ES module from the GCDS CDN. Duplicate instances do not add duplicate assets.")
 </GcdsText>
 
-<GcdsHeading Tag="h2">@(IsFrench ? "Référence des composants" : "Component reference")</GcdsHeading>
-@foreach (var category in Enum.GetValues<DocsCategory>())
-{
-    <GcdsHeading Tag="h3">@DocsCatalog.CategoryName(category).Get(Language)</GcdsHeading>
-    <GcdsGrid Columns="1fr" ColumnsTablet="1fr 1fr" ColumnsDesktop="1fr 1fr" Gap="300" EqualRowHeight>
-        @foreach (var item in DocsCatalog.All.Where(item => item.Category == category))
-        {
-            <GcdsCard CardTitle="@item.TitleFor(Language)" Href="@SiteHref(item.RouteFor(Language))" Description="@item.SummaryFor(Language)" />
-        }
-    </GcdsGrid>
-}
-
 @code {
     private DocsLanguage Language => DocsLanguageExtensions.FromPath(Navigation.ToBaseRelativePath(Navigation.Uri));
     private bool IsFrench => Language == DocsLanguage.French;
     private string SiteHref(string route) => Navigation.ToAbsoluteUri(route.TrimStart('/')).ToString();
+
     private const string NuGetPackageSnippet = "dotnet add YourApp/YourApp.csproj package GcdsWrapper.Blazor";
     private const string ProjectReferenceSnippet = "dotnet add YourApp/YourApp.csproj reference GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj";
     private const string ImportsSnippet = "@using GcdsWrapper.Blazor";

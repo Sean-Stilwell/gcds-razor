@@ -133,6 +133,9 @@ internal static class DocsLanguageExtensions
     public static string MarkdownRoute(this DocsLanguage language) =>
         language == DocsLanguage.French ? "/fr/markdown" : "/en/markdown";
 
+    public static string TemplatesRoute(this DocsLanguage language) =>
+        language == DocsLanguage.French ? "/fr/modeles" : "/en/templates";
+
     public static string AgentSkillRoute(this DocsLanguage language) =>
         language == DocsLanguage.French ? "/fr/competence-agent" : "/en/agent-skill";
 }
