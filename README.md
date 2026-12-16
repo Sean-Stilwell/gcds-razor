@@ -146,18 +146,6 @@ Wrappers expose supported custom events as Blazor callbacks, including `OnBlur`,
 
 Form wrappers provide strongly typed value callbacks where applicable, such as `OnInput`, `OnChange`, `OnSubmit`, and `OnSuggestionSelected`.
 
-### Interactive documentation
-
-Run the bilingual WebAssembly documentation site:
-
-```shell
-dotnet run --project GcdsWrapper.Demo/GcdsWrapper.Demo.csproj
-```
-
-Open `/en/components` or `/fr/composants`. Each component page provides a live example, Razor usage, reflected parameter metadata, supported events, and a link to the matching official GCDS guidance.
-
-The Markdown package is documented at `/en/markdown` and `/fr/markdown`.
-
 ## Basic page project template (GcdsWrapper.Blazor.Templates)
 
 Install the template package and create a .NET 10 standalone Blazor WebAssembly application based on the official GCDS basic page:
@@ -220,6 +208,18 @@ gh skill install Sean-Stilwell/gcds-razor gcds-wrapper-blazor --agent claude-cod
 ```
 
 For a manual installation, copy the complete [`skills/gcds-wrapper-blazor`](skills/gcds-wrapper-blazor) directory into the consuming project's `.agents/skills/`, `.github/skills/`, or `.claude/skills/` directory. Keep the `gcds-wrapper-blazor` directory itself so the installed path ends with `gcds-wrapper-blazor/SKILL.md`.
+
+## Interactive documentation
+
+Run the bilingual WebAssembly documentation site:
+
+```shell
+dotnet run --project GcdsWrapper.Demo/GcdsWrapper.Demo.csproj
+```
+
+Open `/en/components` or `/fr/composants`. Each component page provides a live example, Razor usage, reflected parameter metadata, supported events, and a link to the matching official GCDS guidance.
+
+The Markdown package is documented at `/en/markdown` and `/fr/markdown`.
 
 ## Development
 
