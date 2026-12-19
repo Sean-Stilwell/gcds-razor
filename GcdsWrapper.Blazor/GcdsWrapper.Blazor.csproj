@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <PackageId>GcdsWrapper.Blazor</PackageId>
     <Title>GCDS Wrapper for Blazor</Title>
     <Authors>Sean Stilwell</Authors>
@@ -24,15 +24,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="README.md" Pack="true" PackagePath="\" />
+    <None Update="README.md" Pack="true" PackagePath="\"/>
   </ItemGroup>
 
   <ItemGroup>
-    <SupportedPlatform Include="browser" />
+    <SupportedPlatform Include="browser"/>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16"/>
   </ItemGroup>
 
 </Project>
