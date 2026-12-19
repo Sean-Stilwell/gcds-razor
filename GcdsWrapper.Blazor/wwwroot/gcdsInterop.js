@@ -19,6 +19,11 @@ export function ensureAssets(cdnBase) {
     }
 }
 
+export async function setDialogOpen(element, open) {
+    await customElements.whenDefined("gcds-dialog");
+    return open ? element.openDialog() : element.closeDialog();
+}
+
 function detailValue(event) {
     return event.detail?.value ?? event.detail ?? event.target?.value ?? null;
 }
@@ -73,10 +78,18 @@ export function listenFormEvents(element, eventNames, dotNet) {
 
 export function listenEvents(element, eventNames, dotNet) {
     const registrations = eventNames.map(eventName => {
-        const handler = event => dotNet.invokeMethodAsync(
-            "HandleGcdsEvent",
-            eventName,
-            event.detail === undefined ? null : JSON.stringify(event.detail));
+        const handler = async event => {
+            if (element.localName === "gcds-dialog") {
+                if (event.target !== element) return;
+                // Changing open during a Blazor render fires synchronous events while the WASM heap is locked.
+                await Promise.resolve();
+            }
+
+            return dotNet.invokeMethodAsync(
+                "HandleGcdsEvent",
+                eventName,
+                event.detail === undefined ? null : JSON.stringify(event.detail));
+        };
         element.addEventListener(eventName, handler);
         return [eventName, handler];
     });

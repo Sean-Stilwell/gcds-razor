@@ -1,0 +1,85 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<gcds-dialog @ref="element" id="@Id" dialog-title="@DialogTitle" open="@Open"
+             size="@Size" layout="@Layout" lang="@Lang" @attributes="AdditionalAttributes">
+    @ChildContent
+</gcds-dialog>
+
+@code {
+    private ElementReference element;
+    private IJSObjectReference? module;
+    private IJSObjectReference? subscription;
+    private DotNetObjectReference<GcdsDialog>? reference;
+
+    [Parameter, EditorRequired] public string DialogTitle { get; set; } = default!;
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string Size { get; set; } = "md";
+    [Parameter] public string Layout { get; set; } = "centered";
+    [Parameter] public string? Lang { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<GcdsEventArgs> OnOpen { get; set; }
+    [Parameter] public EventCallback<GcdsEventArgs> OnCancel { get; set; }
+    [Parameter] public EventCallback<GcdsEventArgs> OnClose { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public ValueTask OpenDialogAsync() => SetOpenAsync(true);
+    public ValueTask CloseDialogAsync() => SetOpenAsync(false);
+
+    private async ValueTask SetOpenAsync(bool open)
+    {
+        var interop = await GetModuleAsync();
+        await interop.InvokeVoidAsync("setDialogOpen", element, open);
+    }
+
+    private async ValueTask<IJSObjectReference> GetModuleAsync() =>
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var events = new List<string>();
+        if (OpenChanged.HasDelegate || OnOpen.HasDelegate) events.Add("gcdsOpen");
+        if (OnCancel.HasDelegate) events.Add("gcdsCancel");
+        if (OpenChanged.HasDelegate || OnClose.HasDelegate) events.Add("gcdsClose");
+        if (events.Count == 0) return;
+
+        var interop = await GetModuleAsync();
+        reference = DotNetObjectReference.Create(this);
+        subscription = await interop.InvokeAsync<IJSObjectReference>("listenEvents", element, events.ToArray(), reference);
+    }
+
+    [JSInvokable]
+    public async Task HandleGcdsEvent(string eventName, string? detailJson)
+    {
+        var args = new GcdsEventArgs(eventName, detailJson);
+        switch (eventName)
+        {
+            case "gcdsOpen":
+                if (!Open) await OpenChanged.InvokeAsync(true);
+                await OnOpen.InvokeAsync(args);
+                break;
+            case "gcdsCancel":
+                await OnCancel.InvokeAsync(args);
+                break;
+            case "gcdsClose":
+                if (Open) await OpenChanged.InvokeAsync(false);
+                await OnClose.InvokeAsync(args);
+                break;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (subscription is not null)
+        {
+            await subscription.InvokeVoidAsync("dispose");
+            await subscription.DisposeAsync();
+        }
+        reference?.Dispose();
+        if (module is not null) await module.DisposeAsync();
+    }
+}
