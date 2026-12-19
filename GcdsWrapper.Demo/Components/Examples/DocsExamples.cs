@@ -8,6 +8,7 @@ namespace GcdsWrapper.Demo.Components.Examples;
 
 internal abstract class DocsExampleBase : ComponentBase
 {
+    private const string DialogId = "file-requirements";
     private string? textValue = "example";
     private string[]? checkboxValues = ["email"];
     private string[]? uploadedFiles;
@@ -21,15 +22,23 @@ internal abstract class DocsExampleBase : ComponentBase
         var descriptor = DocsCatalog.FindByKey(Key)
             ?? throw new InvalidOperationException($"Unknown documentation example '{Key}'.");
 
-        builder.OpenComponent<DynamicComponent>(0);
-        builder.AddAttribute(1, nameof(DynamicComponent.Type), descriptor.WrapperType);
-        builder.AddAttribute(2, nameof(DynamicComponent.Parameters), Parameters());
+        var french = Language == DocsLanguage.French;
+        if (Key == "dialog")
+        {
+            builder.OpenComponent<GcdsButton>(0);
+            builder.AddAttribute(1, "data-gcds-open", DialogId);
+            builder.AddAttribute(2, nameof(GcdsButton.ChildContent), Text(french ? "Voir les exigences" : "View file requirements"));
+            builder.CloseComponent();
+        }
+
+        builder.OpenComponent<DynamicComponent>(3);
+        builder.AddAttribute(4, nameof(DynamicComponent.Type), descriptor.WrapperType);
+        builder.AddAttribute(5, nameof(DynamicComponent.Parameters), Parameters(french));
         builder.CloseComponent();
     }
 
-    private IDictionary<string, object> Parameters()
+    private IDictionary<string, object> Parameters(bool french)
     {
-        var french = Language == DocsLanguage.French;
         var parameters = Key switch
         {
             "assets" => New(),
@@ -50,6 +59,9 @@ internal abstract class DocsExampleBase : ComponentBase
             "date-modified" => New(("ChildContent", Text("2026-08-26"))),
             "details" => New(("DetailsTitle", french ? "Renseignements supplémentaires" : "More information"),
                 ("ChildContent", FormattedText(french ? "Détails utiles." : "Helpful details."))),
+            "dialog" => New(("Id", DialogId), ("Lang", Language.Code()),
+                ("DialogTitle", french ? "Exigences relatives au fichier" : "File requirements"),
+                ("ChildContent", DialogContent(french))),
             "error-message" => New(("ChildContent", Text(french ? "Saisissez une valeur." : "Enter a value."))),
             "error-summary" => New(("ErrorLinks", french
                 ? new Dictionary<string, string>
@@ -202,6 +214,21 @@ internal abstract class DocsExampleBase : ComponentBase
         builder.CloseElement();
     };
 
+    private static RenderFragment DialogContent(bool french) => builder =>
+    {
+        builder.OpenComponent<GcdsText>(0);
+        builder.AddAttribute(1, "slot", "body");
+        builder.AddAttribute(2, nameof(GcdsText.ChildContent),
+            Text(french ? "Téléversez un fichier PDF de 5 Mo ou moins." : "Upload a PDF file of 5 MB or less."));
+        builder.CloseComponent();
+
+        builder.OpenComponent<GcdsButton>(3);
+        builder.AddAttribute(4, "slot", "footer");
+        builder.AddAttribute(5, "data-gcds-close", "ok");
+        builder.AddAttribute(6, nameof(GcdsButton.ChildContent), Text(french ? "Compris" : "Got it"));
+        builder.CloseComponent();
+    };
+
     private static RenderFragment Breadcrumbs(bool french) => builder =>
     {
         builder.OpenComponent<GcdsBreadcrumbsItem>(0);
@@ -289,6 +316,7 @@ internal sealed class GcdsContainerExample : DocsExampleBase { public GcdsContai
 internal sealed class GcdsDateInputExample : DocsExampleBase { public GcdsDateInputExample() { } protected override string Key => "date-input"; }
 internal sealed class GcdsDateModifiedExample : DocsExampleBase { public GcdsDateModifiedExample() { } protected override string Key => "date-modified"; }
 internal sealed class GcdsDetailsExample : DocsExampleBase { public GcdsDetailsExample() { } protected override string Key => "details"; }
+internal sealed class GcdsDialogExample : DocsExampleBase { public GcdsDialogExample() { } protected override string Key => "dialog"; }
 internal sealed class GcdsErrorMessageExample : DocsExampleBase { public GcdsErrorMessageExample() { } protected override string Key => "error-message"; }
 internal sealed class GcdsErrorSummaryExample : DocsExampleBase { public GcdsErrorSummaryExample() { } protected override string Key => "error-summary"; }
 internal sealed class GcdsFieldsetExample : DocsExampleBase { public GcdsFieldsetExample() { } protected override string Key => "fieldset"; }

@@ -39,6 +39,21 @@ internal static class DocsCatalog
             Autocomplete="bday"
             @bind-Value="model.Date" />
         """;
+    private const string DialogReference = "https://github.com/cds-snc/gcds-components/blob/57695e876881bfc8a8ae95a008f54cae666e1ebc/packages/web/src/components/gcds-dialog/readme.md";
+    private const string DialogSnippetEnglish = """
+        <GcdsButton data-gcds-open="file-requirements">View file requirements</GcdsButton>
+        <GcdsDialog Id="file-requirements" Lang="en" DialogTitle="File requirements">
+            <GcdsText slot="body">Upload a PDF file of 5 MB or less.</GcdsText>
+            <GcdsButton slot="footer" data-gcds-close="ok">Got it</GcdsButton>
+        </GcdsDialog>
+        """;
+    private const string DialogSnippetFrench = """
+        <GcdsButton data-gcds-open="file-requirements">Voir les exigences</GcdsButton>
+        <GcdsDialog Id="file-requirements" Lang="fr" DialogTitle="Exigences relatives au fichier">
+            <GcdsText slot="body">Téléversez un fichier PDF de 5 Mo ou moins.</GcdsText>
+            <GcdsButton slot="footer" data-gcds-close="ok">Compris</GcdsButton>
+        </GcdsDialog>
+        """;
     private const string ErrorSummarySnippetEnglish = """
         <GcdsErrorSummary ErrorLinks="@errors" />
 
@@ -304,6 +319,8 @@ internal static class DocsCatalog
             "date-modified", "date-de-modification", "<GcdsDateModified>2026-08-26</GcdsDateModified>", "<GcdsDateModified>2026-08-26</GcdsDateModified>", []),
         D<GcdsDetails, GcdsDetailsExample>("details", "Details", "Détails", "details", "details", DocsCategory.Layout,
             "details", "details", "<GcdsDetails DetailsTitle=\"More information\"><GcdsText>Helpful details.</GcdsText></GcdsDetails>", "<GcdsDetails DetailsTitle=\"Renseignements supplémentaires\"><GcdsText>Détails utiles.</GcdsText></GcdsDetails>", ["OnClick", "OnFocus", "OnBlur"]),
+        D<GcdsDialog, GcdsDialogExample>("dialog", "Dialog", "Boîte de dialogue", "dialog", "boite-de-dialogue", DocsCategory.Feedback,
+            DialogReference, DialogReference, DialogSnippetEnglish, DialogSnippetFrench, ["OnOpen", "OnCancel", "OnClose"]),
         D<GcdsErrorMessage, GcdsErrorMessageExample>("error-message", "Error message", "Message d’erreur", "error-message", "message-derreur", DocsCategory.Feedback,
             "error-message", "message-derreur", "<GcdsErrorMessage>Enter a value.</GcdsErrorMessage>", "<GcdsErrorMessage>Saisissez une valeur.</GcdsErrorMessage>", []),
         D<GcdsErrorSummary, GcdsErrorSummaryExample>("error-summary", "Error summary", "Résumé des erreurs", "error-summary", "resume-de-erreurs", DocsCategory.Feedback,
@@ -328,7 +345,7 @@ internal static class DocsCatalog
             "icon", "icone", "<GcdsIcon Name=\"info-circle\" Label=\"Information\" />", "<GcdsIcon Name=\"info-circle\" Label=\"Information\" />", []),
         D<GcdsInput, GcdsInputExample>("input", "Input", "Champ de saisie", "input", "champ-saisie", DocsCategory.Forms,
             "input", "champ-saisie", "<GcdsInput Id=\"email\" Name=\"email\" Label=\"Email address\" @bind-Value=\"model.Email\" />", "<GcdsInput Id=\"courriel\" Name=\"courriel\" Label=\"Adresse courriel\" @bind-Value=\"model.Courriel\" />", [.. FormEvents, "OnSuggestionSelected"], bind: true),
-        D<GcdsLabel, GcdsLabelExample>("label", "Label", "Étiquette", "label", "etiquette", DocsCategory.Supporting,
+        D<GcdsLabel, GcdsLabelExample>("label", "Label", "Étiquette de champ", "label", "etiquette", DocsCategory.Supporting,
             "input", "champ-saisie", "<GcdsLabel Label=\"Email address\" LabelFor=\"email\"><GcdsText>Email address</GcdsText></GcdsLabel>", "<GcdsLabel Label=\"Adresse courriel\" LabelFor=\"courriel\"><GcdsText>Adresse courriel</GcdsText></GcdsLabel>", []),
         D<GcdsLangToggle, GcdsLangToggleExample>("lang-toggle", "Language toggle", "Bascule de langue", "language-toggle", "bascule-langue", DocsCategory.Navigation,
             "language-toggle", "bascule-de-langue", "<GcdsLangToggle Href=\"/fr\" Lang=\"/fr\" />", "<GcdsLangToggle Href=\"/en\" Lang=\"/en\" />", ["OnClick", "OnFocus", "OnBlur"]),
@@ -358,7 +375,7 @@ internal static class DocsCatalog
             "stepper", "indicateur-detape", "<GcdsStepper CurrentStep=\"2\" TotalSteps=\"4\">Review your application</GcdsStepper>", "<GcdsStepper CurrentStep=\"2\" TotalSteps=\"4\">Vérifiez votre demande</GcdsStepper>", []),
         D<GcdsTable, GcdsTableExample>("table", "Table", "Tableau", "table", "tableau", DocsCategory.Data,
             "table", "tableau", TableSnippetEnglish, TableSnippetFrench, ["OnTableStateChange"]),
-        D<GcdsTag, GcdsTagExample>("tag", "Tag", "Étiquette", "tag", "etiquette-contenu", DocsCategory.Layout,
+        D<GcdsTag, GcdsTagExample>("tag", "Tag", "Étiquette de contenu", "tag", "etiquette-contenu", DocsCategory.Layout,
             "https://github.com/cds-snc/gcds-components/blob/ce31341accbf4c5d902d32eb9c095e81297fb717/packages/web/src/components/gcds-tag/readme.md",
             "https://github.com/cds-snc/gcds-components/blob/ce31341accbf4c5d902d32eb9c095e81297fb717/packages/web/src/components/gcds-tag/readme.md",
             "<GcdsTag Color=\"green\" Size=\"regular\" TooltipPosition=\"top\">Approved</GcdsTag>",

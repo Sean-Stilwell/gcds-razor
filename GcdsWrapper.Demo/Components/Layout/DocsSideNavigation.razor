@@ -1,3 +1,4 @@
+@using System.Globalization
 @inject NavigationManager Navigation
 
 <nav aria-label="@(Language == DocsLanguage.French ? "Documentation des composants" : "Component documentation")">
@@ -12,9 +13,9 @@
                       OpenTrigger="@ComponentsLabel"
                       CloseTrigger="@ComponentsLabel"
                       Open="@(Current is not null)">
-            @foreach (var item in DocsCatalog.All)
+            @foreach (var item in SortedComponents)
             {
-                <GcdsNavLink Href="@SiteHref(item.RouteFor(Language))" Current="@(Current?.Key == item.Key)">
+                <GcdsNavLink @key="item.Key" Href="@SiteHref(item.RouteFor(Language))" Current="@(Current?.Key == item.Key)">
                     @item.TitleFor(Language)
                 </GcdsNavLink>
             }
@@ -45,6 +46,10 @@
     [Parameter] public bool IsAgentSkill { get; set; }
 
     private string ComponentsLabel => Language == DocsLanguage.French ? "Composants" : "Components";
+
+    private IEnumerable<DocsComponentDescriptor> SortedComponents => DocsCatalog.All.OrderBy(
+        item => item.TitleFor(Language),
+        StringComparer.Create(CultureInfo.GetCultureInfo($"{Language.Code()}-CA"), ignoreCase: true));
 
     private string SiteHref(string route) => Navigation.ToAbsoluteUri(route.TrimStart('/')).ToString();
 }

@@ -5,13 +5,113 @@ namespace GcdsWrapper.Blazor.Tests;
 
 public sealed class ComponentRenderingTests
 {
+    private const string ModulePath = "./_content/GcdsWrapper.Blazor/gcdsInterop.js";
+
     [Fact]
     public void Assets_UsePinnedGcdsVersion()
     {
-        Assert.Equal("1.8.0", GcdsVersion.Components);
+        Assert.Equal("1.9.0", GcdsVersion.Components);
         Assert.Equal(
-            "https://cdn.design-system.canada.ca/@gcds-core/components@1.8.0/dist/gcds",
+            "https://cdn.design-system.canada.ca/@gcds-core/components@1.9.0/dist/gcds",
             GcdsVersion.CdnBase);
+    }
+
+    [Fact]
+    public void Dialog_RendersClosedByDefaultAndAcceptsOpenAndLayoutChanges()
+    {
+        using var context = new BunitContext();
+        var component = context.Render<GcdsDialog>(parameters => parameters
+            .Add(dialog => dialog.Id, "review")
+            .Add(dialog => dialog.DialogTitle, "Review application")
+            .AddUnmatched("data-test", "example"));
+
+        var dialog = component.Find("gcds-dialog");
+        Assert.Equal("review", dialog.Id);
+        Assert.Equal("Review application", dialog.GetAttribute("dialog-title"));
+        Assert.Equal("example", dialog.GetAttribute("data-test"));
+        Assert.False(dialog.HasAttribute("open"));
+        Assert.Equal("md", dialog.GetAttribute("size"));
+        Assert.Equal("centered", dialog.GetAttribute("layout"));
+
+        component.Render(parameters => parameters
+            .Add(item => item.Open, true)
+            .Add(item => item.Size, "lg")
+            .Add(item => item.Layout, "sheet"));
+
+        Assert.True(dialog.HasAttribute("open"));
+        Assert.Equal("lg", dialog.GetAttribute("size"));
+        Assert.Equal("sheet", dialog.GetAttribute("layout"));
+        component.Render(parameters => parameters.Add(item => item.Open, false));
+        Assert.False(dialog.HasAttribute("open"));
+        Assert.Empty(context.JSInterop.Invocations);
+    }
+
+    [Fact]
+    public async Task Dialog_ForwardsEventsAndCloseValueAndDisposesSubscription()
+    {
+        var context = new BunitContext();
+        var module = context.JSInterop.SetupModule(ModulePath);
+        var subscription = module.SetupModule("listenEvents", _ => true);
+        subscription.SetupVoid("dispose").SetVoidResult();
+        var events = new List<GcdsEventArgs>();
+        var component = context.Render<GcdsDialog>(parameters => parameters
+            .Add(dialog => dialog.DialogTitle, "Review")
+            .Add(dialog => dialog.OnOpen, events.Add)
+            .Add(dialog => dialog.OnCancel, events.Add)
+            .Add(dialog => dialog.OnClose, events.Add));
+
+        var registration = Assert.Single(module.Invocations["listenEvents"]);
+        string[] names = ["gcdsOpen", "gcdsCancel", "gcdsClose"];
+        Assert.Equal(names, Assert.IsType<string[]>(registration.Arguments[1]));
+        await component.Instance.HandleGcdsEvent("gcdsOpen", null);
+        await component.Instance.HandleGcdsEvent("gcdsCancel", null);
+        await component.Instance.HandleGcdsEvent("gcdsClose", "null");
+        Assert.Equal(names, events.Select(args => args.Name));
+        Assert.Null(events.Last().GetDetail<string>());
+        await component.Instance.HandleGcdsEvent("gcdsClose", "\"confirm\"");
+        Assert.Equal("confirm", events.Last().GetDetail<string>());
+
+        await context.DisposeAsync();
+        Assert.Single(subscription.Invocations["dispose"]);
+    }
+
+    [Fact]
+    public async Task Dialog_UpdatesBoundOpenOnlyWhenVisibilityChanges()
+    {
+        using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var module = context.JSInterop.SetupModule(ModulePath);
+        var changes = new List<bool>();
+        var component = context.Render<GcdsDialog>(parameters => parameters
+            .Add(dialog => dialog.DialogTitle, "Review")
+            .Add(dialog => dialog.OpenChanged, changes.Add));
+
+        var registration = Assert.Single(module.Invocations["listenEvents"]);
+        Assert.Equal(["gcdsOpen", "gcdsClose"], Assert.IsType<string[]>(registration.Arguments[1]));
+        await component.Instance.HandleGcdsEvent("gcdsOpen", null);
+        component.Render(parameters => parameters.Add(dialog => dialog.Open, true));
+        await component.Instance.HandleGcdsEvent("gcdsOpen", null);
+        await component.Instance.HandleGcdsEvent("gcdsCancel", null);
+        Assert.Equal([true], changes);
+        await component.Instance.HandleGcdsEvent("gcdsClose", "null");
+        Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public async Task Dialog_CanBeOpenedAndClosedByReference()
+    {
+        using var context = new BunitContext();
+        var module = context.JSInterop.SetupModule(ModulePath);
+        module.SetupVoid("setDialogOpen", _ => true).SetVoidResult();
+        var component = context.Render<GcdsDialog>(parameters =>
+            parameters.Add(dialog => dialog.DialogTitle, "Review"));
+
+        await component.Instance.OpenDialogAsync();
+        await component.Instance.CloseDialogAsync();
+
+        Assert.Equal([true, false], module.Invocations["setDialogOpen"]
+            .Select(call => Assert.IsType<bool>(call.Arguments[1])));
+        Assert.Single(context.JSInterop.Invocations["import"]);
     }
 
     [Fact]
@@ -38,7 +138,7 @@ public sealed class ComponentRenderingTests
     {
         using var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        var module = context.JSInterop.SetupModule("./_content/GcdsWrapper.Blazor/gcdsInterop.js");
+        var module = context.JSInterop.SetupModule(ModulePath);
         GcdsEventArgs? received = null;
 
         var component = context.Render<GcdsSignature>(parameters => parameters
