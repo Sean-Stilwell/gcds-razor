@@ -4,6 +4,7 @@ using GcdsWrapper.Demo.Components.Layout;
 using GcdsWrapper.Demo.Components.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using System.Globalization;
 using System.Text.Json;
 using Xunit;
 using AgentSkillPage = GcdsWrapper.Demo.Components.Pages.AgentSkill;
@@ -21,7 +22,7 @@ public sealed class DocsCatalogTests
             .ToHashSet();
         var actual = DocsCatalog.All.Select(item => item.WrapperType).ToArray();
 
-        Assert.Equal(43, DocsCatalog.All.Count);
+        Assert.Equal(44, DocsCatalog.All.Count);
         Assert.Equal(actual.Length, actual.Distinct().Count());
         Assert.True(expected.SetEquals(actual));
     }
@@ -30,6 +31,8 @@ public sealed class DocsCatalogTests
     public void Catalogue_HasCompleteUniqueBilingualMetadata()
     {
         Assert.Equal(DocsCatalog.All.Count, DocsCatalog.All.Select(item => item.Key).Distinct().Count());
+        Assert.Distinct(DocsCatalog.All.Select(item => item.Title.English), StringComparer.OrdinalIgnoreCase);
+        Assert.Distinct(DocsCatalog.All.Select(item => item.Title.French), StringComparer.OrdinalIgnoreCase);
         Assert.Equal(DocsCatalog.All.Count, DocsCatalog.All.Select(item => item.Slug.English).Distinct().Count());
         Assert.Equal(DocsCatalog.All.Count, DocsCatalog.All.Select(item => item.Slug.French).Distinct().Count());
 
@@ -60,6 +63,30 @@ public sealed class DocsCatalogTests
         Assert.Equal("/en/components/input", input.RouteFor(DocsLanguage.English));
         Assert.Equal("/fr/composants/champ-saisie", input.RouteFor(DocsLanguage.French));
         Assert.Same(input, DocsCatalog.FindByPath("fr/composants/champ-saisie"));
+    }
+
+    [Theory]
+    [InlineData(DocsLanguage.English, "en", "View file requirements", "File requirements", "Got it")]
+    [InlineData(DocsLanguage.French, "fr", "Voir les exigences", "Exigences relatives au fichier", "Compris")]
+    public void DialogExample_ConnectsLocalizedTriggerAndActions(
+        DocsLanguage language, string lang, string openLabel, string title, string closeLabel)
+    {
+        using var context = CreateContext();
+        var descriptor = DocsCatalog.FindByKey("dialog")!;
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(descriptor.RouteFor(language));
+        var component = context.Render<ComponentReference>(parameters =>
+            parameters.Add(page => page.Slug, descriptor.SlugFor(language)));
+
+        var trigger = component.Find(".docs-preview > gcds-button[data-gcds-open]");
+        var dialog = component.Find(".docs-preview > gcds-dialog");
+        Assert.Equal(openLabel, trigger.TextContent);
+        Assert.Equal(dialog.Id, trigger.GetAttribute("data-gcds-open"));
+        Assert.Equal(title, dialog.GetAttribute("dialog-title"));
+        Assert.Equal(lang, dialog.GetAttribute("lang"));
+        Assert.NotNull(dialog.QuerySelector("gcds-text[slot='body']"));
+        Assert.Equal(closeLabel, dialog.QuerySelector("gcds-button[slot='footer'][data-gcds-close='ok']")?.TextContent);
+        Assert.Contains(title, descriptor.SnippetFor(language));
+        Assert.Equal(["OnOpen", "OnCancel", "OnClose"], descriptor.Events);
     }
 
     [Fact]
@@ -118,27 +145,32 @@ public sealed class DocsCatalogTests
         Assert.DoesNotContain(parameters, parameter => parameter.Name is "Value" or "ValueChanged" or "ValueExpression");
     }
 
-    [Fact]
-    public void SideNavigation_ListsAllComponentsInOneGroupAndMarksCurrentRoute()
+    [Theory]
+    [InlineData(DocsLanguage.English, "en-CA", "Components", "Component documentation")]
+    [InlineData(DocsLanguage.French, "fr-CA", "Composants", "Documentation des composants")]
+    public void SideNavigation_SortsComponentsByLocalizedTitleAndMarksCurrentRoute(
+        DocsLanguage language, string culture, string groupLabel, string navLabel)
     {
         using var context = CreateContext();
         var current = DocsCatalog.FindByKey("button")!;
 
         var component = context.Render<DocsSideNavigation>(parameters => parameters
-            .Add(item => item.Language, DocsLanguage.English)
+            .Add(item => item.Language, language)
             .Add(item => item.Current, current));
 
         var group = Assert.Single(component.FindAll("gcds-nav-group"));
-        Assert.Equal("Components", group.GetAttribute("menu-label"));
+        Assert.Equal(groupLabel, group.GetAttribute("menu-label"));
         Assert.Equal("true", group.GetAttribute("open"));
 
         var links = group.QuerySelectorAll("gcds-nav-link");
-        Assert.Equal(DocsCatalog.All.Select(item => item.RouteFor(DocsLanguage.English)),
-            links.Select(link => new Uri(link.GetAttribute("href")!).AbsolutePath));
+        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo(culture), ignoreCase: true);
+        var expected = DocsCatalog.All.OrderBy(item => item.TitleFor(language), comparer);
+        Assert.Equal(expected.Select(item => (item.TitleFor(language), item.RouteFor(language))),
+            links.Select(link => (link.TextContent.Trim(), new Uri(link.GetAttribute("href")!).AbsolutePath)));
         Assert.Contains(links, link =>
-            link.GetAttribute("href")?.EndsWith(current.RouteFor(DocsLanguage.English), StringComparison.Ordinal) == true &&
+            link.GetAttribute("href")?.EndsWith(current.RouteFor(language), StringComparison.Ordinal) == true &&
             link.GetAttribute("current") == "true");
-        Assert.Equal("Component documentation", component.Find("nav").GetAttribute("aria-label"));
+        Assert.Equal(navLabel, component.Find("nav").GetAttribute("aria-label"));
     }
 
     [Fact]
