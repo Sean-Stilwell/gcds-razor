@@ -39,6 +39,21 @@ internal static class DocsCatalog
             Autocomplete="bday"
             @bind-Value="model.Date" />
         """;
+    private const string DialogReference = "https://github.com/cds-snc/gcds-components/blob/57695e876881bfc8a8ae95a008f54cae666e1ebc/packages/web/src/components/gcds-dialog/readme.md";
+    private const string DialogSnippetEnglish = """
+        <GcdsButton data-gcds-open="file-requirements">View file requirements</GcdsButton>
+        <GcdsDialog Id="file-requirements" Lang="en" DialogTitle="File requirements">
+            <GcdsText slot="body">Upload a PDF file of 5 MB or less.</GcdsText>
+            <GcdsButton slot="footer" data-gcds-close="ok">Got it</GcdsButton>
+        </GcdsDialog>
+        """;
+    private const string DialogSnippetFrench = """
+        <GcdsButton data-gcds-open="file-requirements">Voir les exigences</GcdsButton>
+        <GcdsDialog Id="file-requirements" Lang="fr" DialogTitle="Exigences relatives au fichier">
+            <GcdsText slot="body">Téléversez un fichier PDF de 5 Mo ou moins.</GcdsText>
+            <GcdsButton slot="footer" data-gcds-close="ok">Compris</GcdsButton>
+        </GcdsDialog>
+        """;
     private const string ErrorSummarySnippetEnglish = """
         <GcdsErrorSummary ErrorLinks="@errors" />
 
@@ -304,6 +319,8 @@ internal static class DocsCatalog
             "date-modified", "date-de-modification", "<GcdsDateModified>2026-08-26</GcdsDateModified>", "<GcdsDateModified>2026-08-26</GcdsDateModified>", []),
         D<GcdsDetails, GcdsDetailsExample>("details", "Details", "Détails", "details", "details", DocsCategory.Layout,
             "details", "details", "<GcdsDetails DetailsTitle=\"More information\"><GcdsText>Helpful details.</GcdsText></GcdsDetails>", "<GcdsDetails DetailsTitle=\"Renseignements supplémentaires\"><GcdsText>Détails utiles.</GcdsText></GcdsDetails>", ["OnClick", "OnFocus", "OnBlur"]),
+        D<GcdsDialog, GcdsDialogExample>("dialog", "Dialog", "Boîte de dialogue", "dialog", "boite-de-dialogue", DocsCategory.Feedback,
+            DialogReference, DialogReference, DialogSnippetEnglish, DialogSnippetFrench, ["OnOpen", "OnCancel", "OnClose"]),
         D<GcdsErrorMessage, GcdsErrorMessageExample>("error-message", "Error message", "Message d’erreur", "error-message", "message-derreur", DocsCategory.Feedback,
             "error-message", "message-derreur", "<GcdsErrorMessage>Enter a value.</GcdsErrorMessage>", "<GcdsErrorMessage>Saisissez une valeur.</GcdsErrorMessage>", []),
         D<GcdsErrorSummary, GcdsErrorSummaryExample>("error-summary", "Error summary", "Résumé des erreurs", "error-summary", "resume-de-erreurs", DocsCategory.Feedback,
