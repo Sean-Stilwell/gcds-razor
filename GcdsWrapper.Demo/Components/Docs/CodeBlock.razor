@@ -15,7 +15,14 @@
 
     private async Task CopyAsync()
     {
-        await JS.InvokeVoidAsync("gcdsWrapperDocs.copyText", Code);
-        status = Language == DocsLanguage.French ? "Code copié." : "Code copied.";
+        try
+        {
+            await JS.InvokeVoidAsync("gcdsWrapperDocs.copyText", Code);
+            status = Language == DocsLanguage.French ? "Code copié." : "Code copied.";
+        }
+        catch (JSException)
+        {
+            status = Language == DocsLanguage.French ? "Copiez le code manuellement." : "Copy the code manually.";
+        }
     }
 }

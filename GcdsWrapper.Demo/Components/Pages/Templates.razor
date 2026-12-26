@@ -17,8 +17,8 @@
 <GcdsHeading Tag="h2">@(IsFrench ? "Installer le modèle" : "Install the template")</GcdsHeading>
 <GcdsText>
     @(IsFrench
-        ? "Installez le SDK .NET 10, puis exécutez cette commande dans un terminal. Les versions du paquet de modèles et de la bibliothèque GcdsWrapper.Blazor évoluent indépendamment."
-        : "Install the .NET 10 SDK, then run this command in a terminal. The templates package and the GcdsWrapper.Blazor library are versioned independently.")
+        ? "Installez le SDK .NET 10 ou .NET 11, puis exécutez cette commande dans un terminal. Les versions du paquet de modèles et de la bibliothèque GcdsWrapper.Blazor évoluent indépendamment."
+        : "Install the .NET 10 or .NET 11 SDK, then run this command in a terminal. The templates package and the GcdsWrapper.Blazor library are versioned independently.")
 </GcdsText>
 <CodeBlock Language="@Language" Code="dotnet new install GcdsWrapper.Blazor.Templates" />
 
@@ -29,6 +29,12 @@
         : "Run these commands from the parent directory to create the MyApp folder and start the app.")
 </GcdsText>
 <CodeBlock Language="@Language" Code="@CreateSnippet" />
+<GcdsText>
+    @(IsFrench
+        ? "Le modèle cible .NET 10 par défaut. Pour cibler .NET 11, utilisez le SDK .NET 11 et remplacez la première commande par celle-ci."
+        : "The template defaults to .NET 10. To target .NET 11, use the .NET 11 SDK and replace the first command with this one.")
+</GcdsText>
+<CodeBlock Language="@Language" Code="dotnet new gcds-blazor-basic --name MyApp --framework net11.0" />
 <GcdsText>
     @(IsFrench
         ? "Ouvrez l’adresse locale affichée dans le terminal. La racine (/) redirige vers la page anglaise (/en). Utilisez le sélecteur de langue pour afficher la page française (/fr)."

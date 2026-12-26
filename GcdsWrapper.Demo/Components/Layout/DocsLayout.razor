@@ -45,8 +45,17 @@
 
     protected override void OnInitialized() => Navigation.LocationChanged += HandleLocationChanged;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender) =>
-        await JS.InvokeVoidAsync("gcdsWrapperDocs.setLanguage", Language.Code());
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("gcdsWrapperDocs.setLanguage", Language.Code());
+        }
+        catch (JSException ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
 
     private void HandleLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
 
