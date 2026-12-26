@@ -11,7 +11,8 @@
 <!-- Check the commands you ran and add any other manual testing below. -->
 
 - [ ] `dotnet build GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj -c Release`
-- [ ] `dotnet test --project GcdsWrapper.Blazor.Tests/GcdsWrapper.Blazor.Tests.csproj`
+- [ ] `dotnet test --project GcdsWrapper.Blazor.Tests/GcdsWrapper.Blazor.Tests.csproj` passed on .NET 10 and 11
+- [ ] `dotnet test --project GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj` passed on .NET 10 and 11
 - [ ] `dotnet format GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj --verify-no-changes`
 - [ ] Tested in a consuming Blazor app or the documentation demo, if applicable
 

@@ -2,7 +2,7 @@
 
 ## Select and inspect packages
 
-`GcdsWrapper.Blazor` is the core package. `GcdsWrapper.Blazor.Markdown` is optional and depends on the core package. Both target .NET 10.
+`GcdsWrapper.Blazor` is the core package. `GcdsWrapper.Blazor.Markdown` is optional and depends on the core package. Both target .NET 10 and .NET 11.
 
 Inspect the consuming project before adding or upgrading a package:
 

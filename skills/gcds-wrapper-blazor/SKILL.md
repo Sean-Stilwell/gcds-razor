@@ -8,7 +8,7 @@ license: MIT
 
 Work in the consuming application. Treat its project files, installed package versions, and existing architecture as the source of truth; do not assume the latest package API or modify the wrapper package's source.
 
-The packages require a .NET 10 Blazor application. Package installation, the default GCDS asset loader, and documentation lookup may require network access.
+The packages support Blazor applications targeting .NET 10 or .NET 11. Package installation, the default GCDS asset loader, and documentation lookup may require network access.
 
 ## Establish the application state
 

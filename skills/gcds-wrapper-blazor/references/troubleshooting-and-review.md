@@ -34,7 +34,7 @@ Review the consuming application, not the package implementation. Report only ac
 
 Check for:
 
-- a .NET 10 target compatible with the installed packages;
+- a .NET 10 or .NET 11 target compatible with the installed packages,
 - one intentional, interactive `GcdsAssets` owner and no conflicting manual GCDS release;
 - correct namespaces and wrapper names for the resolved package version;
 - typed parameters and enums where available, with `AdditionalAttributes` reserved for unsupported attributes;
