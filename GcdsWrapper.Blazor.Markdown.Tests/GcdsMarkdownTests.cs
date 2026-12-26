@@ -35,14 +35,15 @@ public sealed class GcdsMarkdownTests
         Assert.Equal("h1", component.Find("gcds-heading").GetAttribute("tag"));
         Assert.Equal("Service guide", component.Find("gcds-heading").TextContent.Trim());
         Assert.Equal("guide", component.Find("gcds-heading strong").TextContent);
-        Assert.Contains("Read the instructions", component.Find("article > gcds-text > p").TextContent);
-        Assert.Equal("instructions", component.Find("gcds-text > p em").TextContent);
-        Assert.Equal("ignore this", component.Find("gcds-text > p del").TextContent);
-        Assert.Equal("code", component.Find("gcds-text > p code").TextContent);
+        Assert.Empty(component.FindAll("gcds-text > p"));
+        Assert.Contains("Read the instructions", component.Find("article > gcds-text").TextContent);
+        Assert.Equal("instructions", component.Find("gcds-text > em").TextContent);
+        Assert.Equal("ignore this", component.Find("gcds-text > del").TextContent);
+        Assert.Equal("code", component.Find("gcds-text > code").TextContent);
         Assert.Equal("Important information.", component.Find("blockquote p").TextContent.Trim());
         Assert.Equal(2, component.FindAll("article > ul > li").Count);
         Assert.Single(component.FindAll("article > ul > li > ul"));
-        Assert.All(component.FindAll("article li"), item => Assert.NotNull(item.QuerySelector(":scope > gcds-text > p")));
+        Assert.All(component.FindAll("article li"), item => Assert.NotNull(item.QuerySelector(":scope > gcds-text")));
         Assert.Equal("1", component.Find("article > ol").GetAttribute("start") ?? "1");
         Assert.Single(component.FindAll("hr"));
     }
@@ -106,8 +107,8 @@ public sealed class GcdsMarkdownTests
         var link = component.Find("gcds-link");
         Assert.Equal("https://example.com", link.GetAttribute("href"));
         Assert.Equal("true", link.GetAttribute("external"));
-        Assert.Single(component.FindAll("gcds-text > p > br"));
-        Assert.Contains("Next line", component.Find("gcds-text > p").TextContent);
+        Assert.Single(component.FindAll("gcds-text > br"));
+        Assert.Contains("Next line", component.Find("gcds-text").TextContent);
     }
 
     [Theory]
