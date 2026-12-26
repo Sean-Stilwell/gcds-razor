@@ -383,6 +383,7 @@ public sealed class DocsCatalogTests
         {
             "dotnet new install GcdsWrapper.Blazor.Templates",
             "dotnet new gcds-blazor-basic --name MyApp\ncd MyApp\ndotnet run",
+            "dotnet new gcds-blazor-basic --name MyApp --framework net11.0",
             "dotnet new uninstall GcdsWrapper.Blazor.Templates"
         }, page.FindAll(".docs-code code").Select(code => code.TextContent.Trim().ReplaceLineEndings("\n")));
     }

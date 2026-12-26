@@ -27,7 +27,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Validate package version
         id: version
@@ -62,45 +64,32 @@ jobs:
       - name: Verify test formatting
         run: dotnet format GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj --verify-no-changes --no-restore
 
-      - name: Test
+      - name: Test on .NET 10
         run: >-
           dotnet test --project GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj
-          -c Release
+          -c Release --framework net10.0
           --no-restore
           --property:TreatWarningsAsErrors=true
 
+      - name: Test on .NET 11
+        run: >-
+          dotnet test --project GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj
+          -c Release --framework net11.0
+          --no-restore
+          --property:TreatWarningsAsErrors=true
+
+      # The tag was validated against Version above. Overriding PackageVersion
+      # would also apply the Markdown version to its core project dependency.
       - name: Pack
         run: >-
           dotnet pack GcdsWrapper.Blazor.Markdown/GcdsWrapper.Blazor.Markdown.csproj
           -c Release
           --no-restore
           --output artifacts
-          --property:PackageVersion=${{ steps.version.outputs.package_version }}
           --property:TreatWarningsAsErrors=true
 
-      - name: Verify package in a consuming app
-        shell: bash
-        run: |
-          smoke="$RUNNER_TEMP/GcdsWrapper.Markdown.PackageSmokeTest"
-          dotnet new blazorwasm --name PackageSmokeTest --output "$smoke" --framework net10.0 --no-restore
-          dotnet add "$smoke/PackageSmokeTest.csproj" package GcdsWrapper.Blazor.Markdown \
-            --version "${{ steps.version.outputs.package_version }}" \
-            --source "$GITHUB_WORKSPACE/artifacts" \
-            --no-restore
-          printf '\n@using GcdsWrapper.Blazor\n@using GcdsWrapper.Blazor.Markdown\n' >> "$smoke/_Imports.razor"
-          cat > "$smoke/Pages/Home.razor" <<'EOF'
-          @page "/"
-          <GcdsAssets />
-          <GcdsMarkdown Value="@Source" HeadingLevelOffset="1" />
-          @code { private const string Source = "# Package smoke test"; }
-          EOF
-          dotnet restore "$smoke/PackageSmokeTest.csproj" \
-            --source "$GITHUB_WORKSPACE/artifacts" \
-            --source https://api.nuget.org/v3/index.json
-          dotnet publish "$smoke/PackageSmokeTest.csproj" -c Release --no-restore
-          test -f "$smoke/bin/Release/net10.0/publish/wwwroot/_content/GcdsWrapper.Blazor/gcdsInterop.js"
-          unzip -l "artifacts/GcdsWrapper.Blazor.Markdown.${{ steps.version.outputs.package_version }}.nupkg" \
-            | grep -q "lib/net10.0/GcdsWrapper.Blazor.Markdown.dll"
+      - name: Verify package in .NET 10 and 11 consuming apps
+        run: bash .github/scripts/verify-package.sh GcdsWrapper.Blazor.Markdown "${{ steps.version.outputs.package_version }}"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v4
@@ -123,7 +112,7 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Download package artifacts
         uses: actions/download-artifact@v5

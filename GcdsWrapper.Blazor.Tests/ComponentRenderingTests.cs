@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.JSInterop;
 using Xunit;
 
 namespace GcdsWrapper.Blazor.Tests;
@@ -6,6 +7,20 @@ namespace GcdsWrapper.Blazor.Tests;
 public sealed class ComponentRenderingTests
 {
     private const string ModulePath = "./_content/GcdsWrapper.Blazor/gcdsInterop.js";
+
+    [Fact]
+    public async Task Button_DisposesListener_WhenBrowserDisconnects()
+    {
+        var context = new BunitContext();
+        var module = context.JSInterop.SetupModule(ModulePath);
+        var subscription = module.SetupModule("listen", _ => true);
+        subscription.SetupVoid("dispose").SetException(new JSDisconnectedException("Disconnected"));
+        context.Render<GcdsButton>(parameters => parameters.Add(button => button.OnClick, () => { }));
+
+        await context.DisposeAsync();
+
+        Assert.Single(subscription.Invocations["dispose"]);
+    }
 
     [Fact]
     public void Assets_UsePinnedGcdsVersion()

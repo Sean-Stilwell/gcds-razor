@@ -8,9 +8,7 @@
 
 @code {
     private ElementReference element;
-    private IJSObjectReference? module;
-    private IJSObjectReference? subscription;
-    private DotNetObjectReference<GcdsDialog>? reference;
+    private GcdsInterop? interop;
 
     [Parameter, EditorRequired] public string DialogTitle { get; set; } = default!;
     [Parameter] public string? Id { get; set; }
@@ -28,14 +26,8 @@
     public ValueTask OpenDialogAsync() => SetOpenAsync(true);
     public ValueTask CloseDialogAsync() => SetOpenAsync(false);
 
-    private async ValueTask SetOpenAsync(bool open)
-    {
-        var interop = await GetModuleAsync();
-        await interop.InvokeVoidAsync("setDialogOpen", element, open);
-    }
-
-    private async ValueTask<IJSObjectReference> GetModuleAsync() =>
-        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
+    private ValueTask SetOpenAsync(bool open) =>
+        (interop ??= new(JS)).InvokeAsync("setDialogOpen", element, open);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -47,9 +39,8 @@
         if (OpenChanged.HasDelegate || OnClose.HasDelegate) events.Add("gcdsClose");
         if (events.Count == 0) return;
 
-        var interop = await GetModuleAsync();
-        reference = DotNetObjectReference.Create(this);
-        subscription = await interop.InvokeAsync<IJSObjectReference>("listenEvents", element, events.ToArray(), reference);
+        interop ??= new(JS);
+        await interop.ListenAsync("listenEvents", element, events.ToArray(), DotNetObjectReference.Create(this));
     }
 
     [JSInvokable]
@@ -72,14 +63,5 @@
         }
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (subscription is not null)
-        {
-            await subscription.InvokeVoidAsync("dispose");
-            await subscription.DisposeAsync();
-        }
-        reference?.Dispose();
-        if (module is not null) await module.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => interop?.DisposeAsync() ?? ValueTask.CompletedTask;
 }

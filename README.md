@@ -4,7 +4,7 @@
 
 Thin, idiomatic Blazor wrappers for the official [GC Design System (GCDS) components](https://design-system.canada.ca/en/). The library maps Razor parameters and events to the upstream web components; it does not reimplement their markup or styles.
 
-This version targets **.NET 10** and pins `@gcds-core/components` **1.9.0**.
+The core and Markdown packages target **.NET 10 and .NET 11**. The wrapper pins `@gcds-core/components` **1.9.0**.
 
 The repository also contains `GcdsWrapper.Blazor.Markdown`, an independently versioned package that renders Markdown using these wrappers and accessible semantic HTML.
 
@@ -150,7 +150,7 @@ Form wrappers provide strongly typed value callbacks where applicable, such as `
 
 ## Basic page project template (GcdsWrapper.Blazor.Templates)
 
-Install the template package and create a .NET 10 standalone Blazor WebAssembly application based on the official GCDS basic page:
+Install the template package and create a standalone Blazor WebAssembly application based on the official GCDS basic page. The default target is .NET 10.
 
 ```shell
 dotnet new install GcdsWrapper.Blazor.Templates
@@ -158,6 +158,8 @@ dotnet new gcds-blazor-basic --name MyApp
 cd MyApp
 dotnet run
 ```
+
+Choose a target explicitly with `--framework net10.0` or `--framework net11.0`. For example, use `dotnet new gcds-blazor-basic --name MyApp --framework net11.0` with the .NET 11 SDK.
 
 The generated application has English and French pages at `/en` and `/fr`; `/` redirects to `/en`. It includes a working language toggle, localized metadata, header, search, breadcrumbs, accessible heading hierarchy, date modified, and full footer. Search URLs, breadcrumb links, footer links, content, metadata, and the date modified are intentionally marked for customization.
 
@@ -213,10 +215,11 @@ For a manual installation, copy the complete [`skills/gcds-wrapper-blazor`](skil
 
 ## Interactive documentation
 
-Run the bilingual WebAssembly documentation site:
+Run the bilingual WebAssembly documentation site on either framework. GitHub Pages uses the .NET 10 build.
 
 ```shell
-dotnet run --project GcdsWrapper.Demo/GcdsWrapper.Demo.csproj
+dotnet run --project GcdsWrapper.Demo/GcdsWrapper.Demo.csproj -f net10.0
+dotnet run --project GcdsWrapper.Demo/GcdsWrapper.Demo.csproj -f net11.0
 ```
 
 Open `/en/components` or `/fr/composants`. Each component page provides a live example, Razor usage, reflected parameter metadata, supported events, and a link to the matching official GCDS guidance.
@@ -224,6 +227,8 @@ Open `/en/components` or `/fr/composants`. Each component page provides a live e
 The Markdown package is documented at `/en/markdown` and `/fr/markdown`.
 
 ## Development
+
+Install the .NET 10 and 11 SDKs for both runtimes. The .NET 11 SDK builds the repository. Each test command runs both targets by default. Append `-f net10.0` or `-f net11.0` to select one.
 
 ```shell
 dotnet restore GcdsWrapper.Blazor/GcdsWrapper.Blazor.csproj
@@ -242,6 +247,8 @@ dotnet pack GcdsWrapper.Blazor.Templates/GcdsWrapper.Blazor.Templates.csproj -c 
 ```
 
 ## Releasing
+
+Publish the core package before releasing Markdown or Templates against a new core version. The template pack step pins the version from the root `version.txt` in generated applications.
 
 Release Please maintains independent release PRs for the core, Markdown, and Templates packages. Use [Conventional Commit](https://www.conventionalcommits.org/) prefixes in commit messages, or in PR titles when squash merging:
 

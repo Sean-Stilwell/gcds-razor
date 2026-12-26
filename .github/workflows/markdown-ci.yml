@@ -39,7 +39,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj
@@ -57,10 +59,17 @@ jobs:
           --no-restore
           --property:TreatWarningsAsErrors=true
 
-      - name: Test
+      - name: Test on .NET 10
         run: >-
           dotnet test --project GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj
-          -c Release
+          -c Release --framework net10.0
+          --no-restore
+          --no-build
+
+      - name: Test on .NET 11
+        run: >-
+          dotnet test --project GcdsWrapper.Blazor.Markdown.Tests/GcdsWrapper.Blazor.Markdown.Tests.csproj
+          -c Release --framework net11.0
           --no-restore
           --no-build
 
@@ -73,10 +82,18 @@ jobs:
           --output artifacts
           --property:TreatWarningsAsErrors=true
 
-      - name: Publish documentation
+      - name: Publish documentation on .NET 10
         run: >-
           dotnet publish GcdsWrapper.Demo/GcdsWrapper.Demo.csproj
-          -c Release
+          -c Release --framework net10.0
+          --no-restore
+          --no-build
+          --property:TreatWarningsAsErrors=true
+
+      - name: Publish documentation on .NET 11
+        run: >-
+          dotnet publish GcdsWrapper.Demo/GcdsWrapper.Demo.csproj
+          -c Release --framework net11.0
           --no-restore
           --no-build
           --property:TreatWarningsAsErrors=true

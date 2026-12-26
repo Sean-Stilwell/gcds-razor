@@ -1,5 +1,7 @@
 # GCDS Markdown for Blazor
 
+Supports Blazor apps targeting .NET 10 and .NET 11.
+
 ![Markdown package NuGet Version](https://img.shields.io/nuget/v/GcdsWrapper.Blazor.Markdown)
 ![Markdown package NuGet Downloads](https://img.shields.io/nuget/dt/GcdsWrapper.Blazor.Markdown)
 ![Markdown package GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/Sean-Stilwell/gcds-razor/.github%2Fworkflows%2Fmarkdown-ci.yml)

@@ -9,7 +9,15 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        var language = await JS.InvokeAsync<string>("gcdsWrapperDocs.preferredLanguage");
+        string? language;
+        try
+        {
+            language = await JS.InvokeAsync<string>("gcdsWrapperDocs.preferredLanguage");
+        }
+        catch (JSException)
+        {
+            language = "en";
+        }
         var target = string.Equals(language, "fr", StringComparison.OrdinalIgnoreCase)
             ? DocsLanguage.French.ComponentsRoute()
             : DocsLanguage.English.ComponentsRoute();

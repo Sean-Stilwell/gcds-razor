@@ -27,7 +27,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Validate package version
         id: version
@@ -71,28 +73,8 @@ jobs:
             --property:PackageVersion=${{ steps.version.outputs.package_version }} \
             --property:TreatWarningsAsErrors=true
 
-      - name: Verify package in a generated app
-        shell: bash
-        run: |
-          template_package="artifacts/GcdsWrapper.Blazor.Templates.${{ steps.version.outputs.package_version }}.nupkg"
-          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/.template.config/template.json'
-          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/THIRD-PARTY-NOTICES.md'
-
-          dotnet new install "$template_package"
-          dotnet new list gcds-blazor-basic | grep -q 'gcds-blazor-basic'
-
-          smoke="$RUNNER_TEMP/GcdsWrapper.TemplatePackageSmokeTest"
-          dotnet new gcds-blazor-basic --name PackageSmokeTest --output "$smoke"
-          test -f "$smoke/PackageSmokeTest.csproj"
-          ! grep -R -n 'GcdsBasicPage' "$smoke"
-          grep -q 'PackageReference Include="GcdsWrapper.Blazor" Version="0.4.0"' "$smoke/PackageSmokeTest.csproj"
-
-          dotnet restore "$smoke/PackageSmokeTest.csproj" \
-            --source "$GITHUB_WORKSPACE/artifacts" \
-            --source https://api.nuget.org/v3/index.json
-          dotnet publish "$smoke/PackageSmokeTest.csproj" -c Release --no-restore \
-            --property:TreatWarningsAsErrors=true
-          test -f "$smoke/bin/Release/net10.0/publish/wwwroot/_content/GcdsWrapper.Blazor/gcdsInterop.js"
+      - name: Verify generated apps on .NET 10 and 11
+        run: bash .github/scripts/verify-template.sh
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
@@ -113,7 +95,7 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Download package artifact
         uses: actions/download-artifact@v5
