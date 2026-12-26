@@ -8,9 +8,7 @@
 
 @code {
     private ElementReference element;
-    private IJSObjectReference? module;
-    private IJSObjectReference? subscription;
-    private DotNetObjectReference<GcdsButton>? reference;
+    private GcdsInterop? interop;
 
     [Parameter] public string? Id { get; set; }
     [Parameter] public GcdsButtonRole Role { get; set; } = GcdsButtonRole.Primary;
@@ -30,17 +28,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || !OnClick.HasDelegate) return;
-        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
-        reference = DotNetObjectReference.Create(this);
-        subscription = await module.InvokeAsync<IJSObjectReference>("listen", element, "gcdsClick", reference, nameof(HandleClick));
+        interop ??= new(JS);
+        await interop.ListenAsync("listen", element, "gcdsClick", DotNetObjectReference.Create(this), nameof(HandleClick));
     }
 
     [JSInvokable] public Task HandleClick(string? _) => OnClick.InvokeAsync();
 
-    public async ValueTask DisposeAsync()
-    {
-        if (subscription is not null) await subscription.InvokeVoidAsync("dispose");
-        reference?.Dispose();
-        if (module is not null) await module.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => interop?.DisposeAsync() ?? ValueTask.CompletedTask;
 }

@@ -10,9 +10,7 @@ namespace GcdsWrapper.Blazor;
 public abstract class GcdsFormInputBase<TValue> : InputBase<TValue>, IAsyncDisposable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private IJSObjectReference? module;
-    private IJSObjectReference? subscription;
-    private DotNetObjectReference<GcdsFormInputBase<TValue>>? reference;
+    private GcdsInterop? interop;
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
@@ -56,15 +54,8 @@ public abstract class GcdsFormInputBase<TValue> : InputBase<TValue>, IAsyncDispo
     {
         if (!firstRender) return;
 
-        module = await JS.InvokeAsync<IJSObjectReference>(
-            "import",
-            "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
-        reference = DotNetObjectReference.Create(this);
-        subscription = await module.InvokeAsync<IJSObjectReference>(
-            "listenFormEvents",
-            Element,
-            EventNames,
-            reference);
+        interop ??= new(JS);
+        await interop.ListenAsync("listenFormEvents", Element, EventNames, DotNetObjectReference.Create(this));
     }
 
     [JSInvokable]
@@ -96,12 +87,7 @@ public abstract class GcdsFormInputBase<TValue> : InputBase<TValue>, IAsyncDispo
             await OnSuggestionSelected.InvokeAsync(Deserialize(detailJson));
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (subscription is not null) await subscription.InvokeVoidAsync("dispose");
-        reference?.Dispose();
-        if (module is not null) await module.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => interop?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private static TValue Deserialize(string? detailJson) => detailJson is null
         ? default!

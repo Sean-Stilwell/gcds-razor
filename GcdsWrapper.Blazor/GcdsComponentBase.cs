@@ -30,9 +30,7 @@ public abstract class GcdsComponentBase : ComponentBase, IAsyncDisposable
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private ElementReference element;
-    private IJSObjectReference? module;
-    private IJSObjectReference? subscription;
-    private DotNetObjectReference<GcdsComponentBase>? reference;
+    private GcdsInterop? interop;
 
     protected abstract string TagName { get; }
 
@@ -71,9 +69,8 @@ public abstract class GcdsComponentBase : ComponentBase, IAsyncDisposable
             .ToArray();
         if (events.Length == 0) return;
 
-        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
-        reference = DotNetObjectReference.Create(this);
-        subscription = await module.InvokeAsync<IJSObjectReference>("listenEvents", element, events, reference);
+        interop ??= new(JS);
+        await interop.ListenAsync("listenEvents", element, events, DotNetObjectReference.Create(this));
     }
 
     [JSInvokable]
@@ -85,12 +82,7 @@ public abstract class GcdsComponentBase : ComponentBase, IAsyncDisposable
             : Task.CompletedTask;
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (subscription is not null) await subscription.InvokeVoidAsync("dispose");
-        reference?.Dispose();
-        if (module is not null) await module.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => interop?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private IEnumerable<(string EventName, EventCallback<GcdsEventArgs> Callback)> EventCallbacks()
     {

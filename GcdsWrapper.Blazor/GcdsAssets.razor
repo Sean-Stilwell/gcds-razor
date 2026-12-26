@@ -2,17 +2,14 @@
 @implements IAsyncDisposable
 
 @code {
-    private IJSObjectReference? module;
+    private GcdsInterop? interop;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/GcdsWrapper.Blazor/gcdsInterop.js");
-        await module.InvokeVoidAsync("ensureAssets", GcdsVersion.CdnBase);
+        interop = new(JS);
+        await interop.InvokeAsync("ensureAssets", GcdsVersion.CdnBase);
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (module is not null) await module.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => interop?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
