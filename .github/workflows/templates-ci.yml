@@ -7,6 +7,8 @@ on:
       - "GcdsWrapper.Blazor/**"
       - ".github/workflows/templates-*.yml"
       - "global.json"
+      - "version.txt"
+      - ".github/scripts/verify-template.sh"
       - "release-please-config.json"
       - ".release-please-manifest.json"
   push:
@@ -17,6 +19,8 @@ on:
       - "GcdsWrapper.Blazor/**"
       - ".github/workflows/templates-*.yml"
       - "global.json"
+      - "version.txt"
+      - ".github/scripts/verify-template.sh"
       - "release-please-config.json"
       - ".release-please-manifest.json"
 
@@ -37,7 +41,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore package projects
         run: |
@@ -58,67 +64,6 @@ jobs:
             --property:PackageVersion="$template_version" \
             --property:TreatWarningsAsErrors=true
 
-      - name: Verify and consume template package
-        shell: bash
-        run: |
-          template_package="$(find artifacts -maxdepth 1 -name 'GcdsWrapper.Blazor.Templates.*.nupkg' -print -quit)"
-          test -n "$template_package"
-          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/.template.config/template.json'
-          unzip -l "$template_package" | grep -q 'content/gcds-blazor-basic/THIRD-PARTY-NOTICES.md'
-
-          dotnet new install "$template_package"
-          dotnet new list gcds-blazor-basic | grep -q 'gcds-blazor-basic'
-
-          smoke="$RUNNER_TEMP/GcdsWrapper.TemplateSmokeTest"
-          dotnet new gcds-blazor-basic --name RenamedBasicPage --output "$smoke"
-          test -f "$smoke/RenamedBasicPage.csproj"
-          test -f "$smoke/THIRD-PARTY-NOTICES.md"
-          ! grep -R -n 'GcdsBasicPage' "$smoke"
-          grep -q 'PackageReference Include="GcdsWrapper.Blazor" Version="0.4.0"' "$smoke/RenamedBasicPage.csproj"
-          grep -q '@page "/en"' "$smoke/Pages/BasicPageEnglish.razor"
-          grep -q '@page "/fr"' "$smoke/Pages/BasicPageFrench.razor"
-
-          dotnet restore "$smoke/RenamedBasicPage.csproj" \
-            --source "$GITHUB_WORKSPACE/artifacts" \
-            --source https://api.nuget.org/v3/index.json
-          dotnet publish "$smoke/RenamedBasicPage.csproj" -c Release --no-restore \
-            --property:TreatWarningsAsErrors=true
-          test -f "$smoke/bin/Release/net10.0/publish/wwwroot/_content/GcdsWrapper.Blazor/gcdsInterop.js"
-
-      - name: Browser smoke localized routes
-        shell: bash
-        run: |
-          smoke="$RUNNER_TEMP/GcdsWrapper.TemplateSmokeTest"
-          dotnet run --project "$smoke/RenamedBasicPage.csproj" \
-            -c Release --no-build --urls http://127.0.0.1:5147 \
-            >"$RUNNER_TEMP/gcds-template-server.log" 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-
-          ready=false
-          for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:5147/en >/dev/null; then
-              ready=true
-              break
-            fi
-            sleep 1
-          done
-          if [[ "$ready" != "true" ]]; then
-            cat "$RUNNER_TEMP/gcds-template-server.log"
-            exit 1
-          fi
-
-          english="$(google-chrome --headless --disable-gpu --no-sandbox \
-            --virtual-time-budget=12000 --dump-dom http://127.0.0.1:5147/en 2>/dev/null)"
-          french="$(google-chrome --headless --disable-gpu --no-sandbox \
-            --virtual-time-budget=12000 --dump-dom http://127.0.0.1:5147/fr 2>/dev/null)"
-
-          grep -q '<html lang="en"' <<<"$english"
-          grep -q '<title>Basic page</title>' <<<"$english"
-          grep -q '<gcds-header' <<<"$english"
-          grep -q 'skip-to-href="#main-content"' <<<"$english"
-          grep -q '<html lang="fr"' <<<"$french"
-          grep -q '<title>Page de base</title>' <<<"$french"
-          grep -q '<gcds-footer' <<<"$french"
-          grep -q 'id="main-content"' <<<"$french"
+      - name: Verify generated apps on .NET 10 and 11
+        run: bash .github/scripts/verify-template.sh
 
