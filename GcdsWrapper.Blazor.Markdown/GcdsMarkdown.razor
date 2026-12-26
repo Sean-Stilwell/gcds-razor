@@ -159,9 +159,7 @@
             builder.AddComponentParameter(sequence++, nameof(GcdsText.ChildContent), (RenderFragment)(contentBuilder =>
             {
                 var childSequence = 0;
-                contentBuilder.OpenElement(childSequence++, "p");
                 RenderInlines(contentBuilder, ref childSequence, paragraph.Inline);
-                contentBuilder.CloseElement();
             }));
             builder.CloseComponent();
             return;

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Sean-Stilwell/gcds-razor/compare/v0.5.0...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* Add .NET 11 support alongside .NET 10 ([#14](https://github.com/Sean-Stilwell/gcds-razor/issues/14)) ([f37df1c](https://github.com/Sean-Stilwell/gcds-razor/commit/f37df1c83a24816cf27e2499ee3493714c3f91ab))
+
 ## [0.5.0](https://github.com/Sean-Stilwell/gcds-razor/compare/v0.4.0...v0.5.0) (2026-12-19)
 
 
