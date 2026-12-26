@@ -22,12 +22,29 @@
     <NoBuild>true</NoBuild>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <TemplateProject>templates\gcds-blazor-basic\GcdsBasicPage.csproj</TemplateProject>
+    <PackedProject>$(BaseIntermediateOutputPath)$(Configuration)\GcdsBasicPage.csproj</PackedProject>
+  </PropertyGroup>
+
   <ItemGroup>
     <Content Include="templates\**\*"
-             Exclude="templates\**\bin\**;templates\**\obj\**"
+             Exclude="templates\**\bin\**;templates\**\obj\**;$(TemplateProject)"
              Pack="true"
              PackagePath="content" />
+    <Content Include="$(PackedProject)" Pack="true" PackagePath="content/gcds-blazor-basic/" />
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <!-- Release Please maintains the core version separately from the template version. -->
+  <Target Name="PinTemplateCoreVersion" BeforeTargets="GenerateNuspec">
+    <ReadLinesFromFile File="../version.txt">
+      <Output TaskParameter="Lines" PropertyName="CoreVersion" />
+    </ReadLinesFromFile>
+    <Copy SourceFiles="$(TemplateProject)" DestinationFiles="$(PackedProject)" />
+    <XmlPoke XmlInputPath="$(PackedProject)"
+             Query="/Project/ItemGroup/PackageReference[@Include='GcdsWrapper.Blazor']/@Version"
+             Value="$(CoreVersion)" />
+  </Target>
 
 </Project>

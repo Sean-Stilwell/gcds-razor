@@ -13,6 +13,30 @@
   "sourceName": "GcdsBasicPage",
   "defaultName": "GcdsBasicPage",
   "preferNameDirectory": true,
+  "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "displayName": "Target framework",
+      "choices": [
+        { "choice": "net10.0" },
+        { "choice": "net11.0" }
+      ],
+      "defaultValue": "net10.0",
+      "replaces": "net10.0"
+    },
+    "BlazorVersion": {
+      "type": "generated",
+      "generator": "switch",
+      "parameters": {
+        "cases": [
+          { "condition": "(framework == \"net11.0\")", "value": "11.0.1" },
+          { "condition": "", "value": "10.0.16" }
+        ]
+      },
+      "replaces": "10.0.16"
+    }
+  },
   "tags": {
     "language": "C#",
     "type": "project"
